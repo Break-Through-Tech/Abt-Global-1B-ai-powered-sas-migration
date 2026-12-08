@@ -82,7 +82,7 @@ export function MethodologyPage() {
           </table>
         </Section>
         <Section title="About these results">
-          <div className="max-w-[65ch] space-y-3 text-ui leading-relaxed">
+          <div className="max-w-measure space-y-3 text-ui leading-relaxed">
             <p>
               This tool reproduces the published methodology so analysts can audit, rerun and extend it in Python.
               Results for the July 2025 input are checked against the SAS outputs on every run.

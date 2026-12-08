@@ -61,7 +61,7 @@ export function PageHeader({ title, meta, children, actions }: {
 }) {
   return (
     <header className="mb-7 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-b border-line pb-5">
-      <div className="max-w-[80ch]">
+      <div className="max-w-measure">
         <h1 className="text-display leading-[1.15] tracking-[-0.01em] text-ink">{title}</h1>
         {meta && <div className="tabular mt-1.5 text-sm font-semibold text-muted">{meta}</div>}
         {children && <div className="mt-1.5 text-ui leading-relaxed text-body">{children}</div>}

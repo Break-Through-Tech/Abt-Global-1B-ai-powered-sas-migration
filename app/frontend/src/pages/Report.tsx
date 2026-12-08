@@ -44,7 +44,7 @@ export function ReportPage({ run }: { run: RunSummary }) {
           </header>
 
           <Block title="Summary">
-            <p className="max-w-[70ch] leading-relaxed">
+            <p className="max-w-measure leading-relaxed">
               The Python translation of the CMS star rating SAS package scored {fmt.int(kpis.hospitals)} hospitals
               using {kpis.measuresUsed} measures. {fmt.int(kpis.rated)} hospitals ({fmt.pct(kpis.rated / kpis.hospitals)})
               met the reporting thresholds and received a star rating, and {fmt.int(kpis.notRated)} did not. The national

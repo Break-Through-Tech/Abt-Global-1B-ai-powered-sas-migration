@@ -197,6 +197,13 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
 
 export const api = {
   latest: () => request<RunSummary>("/api/runs/latest"),
+  /** The run the app opens on: the newest July 2025 reference run, so what-if uploads never become the default. */
+  startRun: async () => {
+    const refs = (await api.runs()).filter((r) => r.isReference);
+    if (!refs.length) return api.latest();
+    const newest = refs.reduce((a, b) => (b.createdAt > a.createdAt ? b : a));
+    return api.run(newest.id);
+  },
   about: () => request<AboutInfo>("/api/about"),
   runs: () => request<RunSummary[]>("/api/runs"),
   run: (id: string) => request<RunSummary>(`/api/runs/${id}`),

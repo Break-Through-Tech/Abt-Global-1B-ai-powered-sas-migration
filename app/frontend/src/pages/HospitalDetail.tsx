@@ -31,6 +31,10 @@ export function HospitalDetailView({ run, ccn, onClose }: { run: RunSummary; ccn
     api.hospital(run.id, ccn).then(setH).catch((e: Error) => setError(e.message));
   }, [run.id, ccn]);
 
+  useEffect(() => {
+    if (h?.name) document.title = `${h.name} | Star Ratings Studio | Abt Global`;
+  }, [h]);
+
   if (error) return <Notice tone="error" title={`No hospital with CCN ${ccn} in this run`}>{error}</Notice>;
   if (!h) return <div aria-busy="true"><Skeleton className="mb-6 h-9 w-64" /><Skeleton className="h-96" /></div>;
 

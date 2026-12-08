@@ -152,7 +152,7 @@ export function HospitalsPage({ run, selected = null }: { run: RunSummary; selec
       >
         <button
           title={title}
-          className={`inline-flex min-h-8 items-center gap-1 hover:text-abt-red ${active ? "text-ink" : ""}`}
+          className={`inline-flex min-h-8 items-center gap-1 pointer-coarse:min-h-11 hover:text-abt-red ${active ? "text-ink" : ""}`}
           onClick={() => setSort({ key, dir: active ? (sort.dir === 1 ? -1 : 1) : key === "name" || key === "state" ? 1 : -1 })}
         >
           {label}

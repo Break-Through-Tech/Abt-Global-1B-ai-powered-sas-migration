@@ -108,7 +108,7 @@ export function ComparePage() {
             <div className="mb-10"><Notice tone="info" title="Both runs scored the same input file">Identical input gives identical ratings, so no hospital changed.</Notice></div>
           ) : null}
 
-          <p className="mb-10 max-w-[75ch] text-lead leading-relaxed text-body">
+          <p className="mb-10 max-w-measure text-lead leading-relaxed text-body">
             From <strong className="text-ink">{runName(data.base, [data.target, ...(runs ?? [])])}</strong> to{" "}
             <strong className="text-ink">{runName(data.target, [data.base, ...(runs ?? [])])}</strong>,{" "}
             <strong className={c.up ? "text-pass" : "text-ink"}>{rated(c.up)} hospitals moved up</strong>,{" "}

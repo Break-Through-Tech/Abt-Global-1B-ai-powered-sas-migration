@@ -51,18 +51,20 @@ export function OverviewPage({ run }: { run: RunSummary }) {
           title="Ratings by state"
           description="State comes from CMS's hospital listing, or from the CCN when a hospital is not listed."
           action={
-            <div role="radiogroup" aria-label="Map shows" className="inline-flex rounded-control border border-control p-0.5">
+            <div role="radiogroup" aria-label="Map shows" className="grid w-full grid-cols-3 rounded-control border border-control p-0.5 sm:inline-flex sm:w-auto">
               {(Object.keys(METRICS) as MapMetric[]).map((m) => (
                 <button
                   key={m}
                   role="radio"
                   aria-checked={metric === m}
+                  aria-label={METRICS[m].label}
                   onClick={() => setMetric(m)}
-                  className={`min-h-10 rounded-[3px] px-3 text-sm font-semibold transition-colors duration-150 ${
+                  className={`min-h-10 whitespace-nowrap rounded-[3px] px-2 text-sm font-semibold sm:px-3 transition-colors duration-150 ${
                     metric === m ? "bg-ink text-white" : "text-ink hover:bg-surface"
                   }`}
                 >
-                  {METRICS[m].label}
+                  <span className="sm:hidden">{METRICS[m].short}</span>
+                  <span className="hidden sm:inline">{METRICS[m].label}</span>
                 </button>
               ))}
             </div>
@@ -141,13 +143,13 @@ export function OverviewPage({ run }: { run: RunSummary }) {
           action={<RatingStripLegend />}
         >
           <ScrollFrame label="Ratings within each peer group">
-            <table className="w-full min-w-[560px] text-ui">
+            <table className="w-full text-ui sm:min-w-[560px]">
               <thead className={tableHead}>
                 <tr>
                   <th scope="col" className="px-3 py-2">Peer group</th>
                   <th scope="col" className="px-3 py-2 text-right">Hospitals</th>
                   <th scope="col" className="w-[42%] px-3 py-2">Share at each rating</th>
-                  <th scope="col" className="px-3 py-2 text-right">Average summary</th>
+                  <th scope="col" className="hidden px-3 py-2 text-right sm:table-cell">Average summary</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line-soft">
@@ -156,10 +158,13 @@ export function OverviewPage({ run }: { run: RunSummary }) {
                   const total = Object.values(counts).reduce((a, b) => a + b, 0);
                   return (
                     <tr key={p}>
-                      <th scope="row" className="px-3 py-2.5 text-left font-semibold text-ink">{p} measure groups</th>
+                      <th scope="row" className="px-3 py-2.5 text-left font-semibold text-ink">
+                        {p} measure groups
+                        <span className="tabular block text-caption font-normal text-muted sm:hidden">Average {fmt.score(national.peer[p] ?? null)}</span>
+                      </th>
                       <td className="tabular px-3 py-2.5 text-right">{fmt.int(total)}</td>
                       <td className="px-3 py-2.5"><RatingStrip counts={counts} label={`${p} measure groups`} /></td>
-                      <td className="tabular px-3 py-2.5 text-right font-semibold text-ink">{fmt.score(national.peer[p] ?? null)}</td>
+                      <td className="tabular hidden px-3 py-2.5 text-right font-semibold text-ink sm:table-cell">{fmt.score(national.peer[p] ?? null)}</td>
                     </tr>
                   );
                 })}

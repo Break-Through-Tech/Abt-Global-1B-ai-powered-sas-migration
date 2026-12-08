@@ -29,19 +29,22 @@ export const STATE_NAMES: Record<string, string> = {
 
 export type MapMetric = "averageStar" | "shareHigh" | "rated";
 
-export const METRICS: Record<MapMetric, { label: string; legend: string; format: (s: StateStats) => string }> = {
+export const METRICS: Record<MapMetric, { label: string; short: string; legend: string; format: (s: StateStats) => string }> = {
   averageStar: {
     label: "Average rating",
+    short: "Average",
     legend: "Average star rating of rated hospitals",
     format: (s) => (s.averageStar === null ? "–" : s.averageStar.toFixed(1)),
   },
   shareHigh: {
     label: "Rated 4 or 5 stars",
+    short: "4 or 5 stars",
     legend: "Share of rated hospitals with 4 or 5 stars",
     format: (s) => (s.shareHigh === null ? "–" : fmt.pct(s.shareHigh)),
   },
   rated: {
     label: "Hospitals rated",
+    short: "Rated",
     legend: "Number of hospitals with a star rating",
     format: (s) => fmt.int(s.rated),
   },

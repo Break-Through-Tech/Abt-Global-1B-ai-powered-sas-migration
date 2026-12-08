@@ -14,7 +14,7 @@ function Contact({ about }: { about: AboutInfo | null }) {
 }
 
 function Prose({ children }: { children: ReactNode }) {
-  return <div className="max-w-[68ch] space-y-3 text-base leading-relaxed [&_li]:pl-1 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5">{children}</div>;
+  return <div className="max-w-measure space-y-3 text-base leading-relaxed [&_li]:pl-1 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5">{children}</div>;
 }
 
 /** Scrolls to "#/help#term" anchors after render. */
@@ -70,7 +70,7 @@ export function HelpPage({ about }: { about: AboutInfo | null }) {
             {GLOSSARY.map((g) => (
               <div key={g.id} id={g.id} className="scroll-mt-28 py-3">
                 <dt className="font-bold text-ink">{g.term}</dt>
-                <dd className="mt-0.5 max-w-[68ch] leading-relaxed">{g.definition}</dd>
+                <dd className="mt-0.5 max-w-measure leading-relaxed">{g.definition}</dd>
               </div>
             ))}
           </dl>

@@ -22,7 +22,7 @@ export function RunProvider({ children }: { children: ReactNode }) {
 
   const reload = useCallback(() => {
     setError(null);
-    api.latest().then(setRun).catch((e: Error) => setError(e.message));
+    api.startRun().then(setRun).catch((e: Error) => setError(e.message));
   }, []);
 
   useEffect(reload, [reload]);
