@@ -19,6 +19,8 @@
   --color-body: #4d4d4d;
   --color-muted: #666666;
   --color-line: #d9d9d9;
+  --color-control: #8c8c8c;       /* form control borders: 3.4:1 on white, meets WCAG 1.4.11 */
+  --color-no-data: #a6a6a6;       /* dashed outline for too-little-data map tiles */
   --color-line-soft: #ebebeb;
   --color-surface: #f5f5f5;       /* second neutral layer: toolbars, table heads */
 
@@ -30,6 +32,27 @@
   --color-warn-tint: #fff5e0;
 
   --radius-control: 5px;          /* Abt button radius */
+
+  /* App shell (charcoal sidebar) accents: lighter tints that keep 4.5:1 on #1e1e1e */
+  --color-shell-nav: #d4d4d4;
+  --color-shell-accent: #ff6b70;  /* active nav icon */
+  --color-shell-pass: #7ee2a8;
+  --color-shell-fail: #ff8a8e;
+  --color-shell-info: #9cc7ef;
+  --color-env: #f0b429;           /* environment tag, e.g. TEST */
+  --color-ink-hover: #333333;
+  --color-reference: #8c8c8c;     /* national-average tick marks */
+
+  /* Type scale for a dense working tool: steps of about 1.15. Tailwind's text-xs (12px),
+     text-sm (14px) and text-xl (20px) fill the gaps. */
+  --text-caption: 13px;
+  --text-caption--line-height: 1.4;
+  --text-ui: 15px;
+  --text-ui--line-height: 1.5;
+  --text-lead: 17px;
+  --text-lead--line-height: 1.55;
+  --text-display: 1.75rem;
+  --text-display--line-height: 1.15;
 }
 
 @layer base {

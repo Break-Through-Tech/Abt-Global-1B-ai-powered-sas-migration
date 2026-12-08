@@ -1,9 +1,10 @@
 import { ArrowDown, ArrowLeftRight, ArrowUp, ChevronLeft, ChevronRight, Minus, Plus } from "lucide-react";
 import { Term } from "../components/Term";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { api, fmt, type ChangeStatus, type Comparison, type RatingKey, type RunSummary } from "../api";
+import { api, fmt, hospitalName, runName, runOption, type ChangeStatus, type Comparison, type RatingKey, type RunSummary } from "../api";
 import { STATE_NAMES } from "../components/StateMap";
-import { Notice, PageHeader, Section, Skeleton, StarLabel, buttonClass, tableHead } from "../components/ui";
+import { EMPTY_CELL, MOVEMENT_RGB } from "../palette";
+import { Notice, PageHeader, ScrollFrame, Section, Skeleton, StarLabel, buttonClass, tableHead } from "../components/ui";
 import { hashQuery, navigate, useRun } from "../state";
 
 const PAGE_SIZE = 25;
@@ -18,9 +19,6 @@ const STATUS: Record<Exclude<ChangeStatus, "same" | "unrated">, { label: string;
   removed: { label: "Only in earlier run", tone: "text-muted", icon: <Minus aria-hidden className="size-4" /> },
 };
 type Shown = keyof typeof STATUS;
-
-const runName = (r: Pick<RunSummary, "label" | "createdAt">) =>
-  `${r.label}, ${new Date(r.createdAt).toLocaleDateString([], { dateStyle: "medium" })}`;
 
 export function ComparePage() {
   const { setRun } = useRun();
@@ -110,17 +108,18 @@ export function ComparePage() {
             <div className="mb-10"><Notice tone="info" title="Both runs scored the same input file">Identical input gives identical ratings, so no hospital changed.</Notice></div>
           ) : null}
 
-          <p className="mb-10 max-w-[75ch] text-[17px] leading-relaxed text-body">
-            From <strong className="text-ink">{data.base.label}</strong> to <strong className="text-ink">{data.target.label}</strong>,{" "}
-            <strong className="text-pass">{rated(c.up)} hospitals moved up</strong>,{" "}
-            <strong className="text-abt-red-dark">{rated(c.down)} moved down</strong> and {rated(c.same)} kept the same rating.
+          <p className="mb-10 max-w-[75ch] text-lead leading-relaxed text-body">
+            From <strong className="text-ink">{runName(data.base, [data.target, ...(runs ?? [])])}</strong> to{" "}
+            <strong className="text-ink">{runName(data.target, [data.base, ...(runs ?? [])])}</strong>,{" "}
+            <strong className={c.up ? "text-pass" : "text-ink"}>{rated(c.up)} hospitals moved up</strong>,{" "}
+            <strong className={c.down ? "text-abt-red-dark" : "text-ink"}>{rated(c.down)} moved down</strong> and {rated(c.same)} kept the same rating.
             {" "}{rated(c.newly_rated)} became newly rated and {rated(c.no_longer_rated)} are no longer rated.
             {(c.added > 0 || c.removed > 0) && ` ${rated(c.added)} appear only in the later run and ${rated(c.removed)} only in the earlier one.`}
           </p>
 
           <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
             <Section title="Ratings in each run">
-              <table className="w-full text-[15px]">
+              <table className="w-full text-ui">
                 <thead className={tableHead}>
                   <tr>
                     <th scope="col" className="px-3 py-2">Rating</th>
@@ -173,18 +172,18 @@ export function ComparePage() {
               </div>
               <label className="ml-auto text-sm font-semibold text-ink">
                 <span className="sr-only">State</span>
-                <select value={state} onChange={(e) => setState(e.target.value)} className="min-h-11 rounded-control border border-[#999] bg-white px-3">
+                <select value={state} onChange={(e) => setState(e.target.value)} className="min-h-11 rounded-control border border-control bg-white px-3">
                   <option value="">All states</option>
                   {states.map((s) => <option key={s} value={s}>{STATE_NAMES[s] ?? "No state code"}</option>)}
                 </select>
               </label>
             </div>
 
-            <div tabIndex={0} role="region" aria-label="Table, scrolls sideways on small screens" className="relative overflow-x-auto">
-              <table className="w-full min-w-[720px] text-[15px]">
+            <ScrollFrame label="Hospitals that changed">
+              <table className="w-full min-w-[720px] text-ui">
                 <thead className={tableHead}>
                   <tr>
-                    <th scope="col" className="px-3 py-2">CCN</th>
+                    <th scope="col" className="px-3 py-2">Hospital</th>
                     <th scope="col" className="px-3 py-2">State</th>
                     <th scope="col" className="px-3 py-2">Change</th>
                     <th scope="col" className="px-3 py-2 text-right">Earlier rating</th>
@@ -200,9 +199,10 @@ export function ComparePage() {
                     return (
                       <tr key={r.id}>
                         <td className="px-3 py-2">
-                          <button onClick={() => openHospital(r.id)} className="tabular min-h-9 font-bold text-ink underline decoration-line underline-offset-4 hover:text-abt-red hover:decoration-abt-red">
-                            {r.id}
+                          <button onClick={() => openHospital(r.id)} className="min-h-9 text-left font-bold text-ink underline decoration-line underline-offset-4 hover:text-abt-red hover:decoration-abt-red">
+                            {hospitalName(r)}
                           </button>
+                          {r.name && <span className="tabular block text-caption text-muted">CCN {r.id}</span>}
                         </td>
                         <td className="px-3 py-2">{r.state}</td>
                         <td className={`px-3 py-2 font-semibold ${s.tone}`}><span className="inline-flex items-center gap-1.5">{s.icon}{s.label}</span></td>
@@ -219,7 +219,7 @@ export function ComparePage() {
                   )}
                 </tbody>
               </table>
-            </div>
+            </ScrollFrame>
             <nav aria-label="Pagination" className="flex items-center justify-between border-t border-line-soft py-3 text-sm">
               <span className="tabular text-muted">{fmt.int(rows.length)} hospitals, page {page + 1} of {pages}</span>
               <div className="flex gap-2">
@@ -244,9 +244,9 @@ function RunSelect({ id, label, value, runs, onChange }: {
   return (
     <div className="min-w-64 flex-1">
       <label htmlFor={id} className="mb-1 block text-sm font-semibold text-heading">{label}</label>
-      <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className="min-h-11 w-full rounded-control border border-[#999] bg-white px-3">
+      <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className="min-h-11 w-full rounded-control border border-control bg-white px-3">
         {!runs && <option>Loading runs…</option>}
-        {runs?.map((r) => <option key={r.id} value={r.id}>{runName(r)}</option>)}
+        {runs?.map((r) => <option key={r.id} value={r.id}>{runOption(r)}</option>)}
       </select>
     </div>
   );
@@ -257,8 +257,8 @@ function FilterButton({ active, onClick, children }: { active: boolean; onClick:
     <button
       aria-pressed={active}
       onClick={onClick}
-      className={`tabular inline-flex min-h-11 items-center gap-1.5 rounded-control border px-3 text-[15px] font-semibold transition-colors duration-150 ${
-        active ? "border-ink bg-ink text-white" : "border-[#999] bg-white text-ink hover:border-ink"
+      className={`tabular inline-flex min-h-11 items-center gap-1.5 rounded-control border px-3 text-ui font-semibold transition-colors duration-150 ${
+        active ? "border-ink bg-ink text-white" : "border-control bg-white text-ink hover:border-ink"
       }`}
     >
       {children}
@@ -266,17 +266,32 @@ function FilterButton({ active, onClick, children }: { active: boolean; onClick:
   );
 }
 
+/**
+ * Picks the cell's text color by measured contrast. Between roughly 18% and 22% luminance neither
+ * white nor ink text reaches 4.5:1, so the fill is darkened just past that band when it lands there.
+ */
+function readableCell(rgb: string, alpha: number) {
+  const channel = (c: number) => { const v = c / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  const luminance = (a: number) => {
+    const [r, g, b] = rgb.split(",").map((c) => 255 * (1 - a) + Number(c) * a);
+    return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+  };
+  let a = alpha;
+  while (luminance(a) > 0.175 && luminance(a) < 0.23 && a < 1) a = Math.min(1, a + 0.02);
+  return { alpha: a, dark: luminance(a) <= 0.175 };
+}
+
 function Matrix({ data }: { data: Comparison }) {
   const label = (k: RatingKey) => (k === "none" ? "Not rated" : <StarLabel n={k} />);
   const cells = ORDER.flatMap((b) => ORDER.map((t) => (b === "none" && t === "none" ? 0 : data.matrix[b][t])));
   const max = Math.max(1, ...cells);
   return (
-    <div tabIndex={0} role="region" aria-label="Table, scrolls sideways on small screens" className="relative overflow-x-auto">
-      <table className="w-full min-w-[440px] border-separate border-spacing-[3px] text-[14px]">
+    <ScrollFrame label="Where hospitals moved">
+      <table className="w-full min-w-[440px] border-separate border-spacing-[3px] text-sm">
         <caption className="sr-only">Hospitals by earlier rating (rows) and later rating (columns)</caption>
         <thead>
           <tr>
-            <td className="text-[12px] text-muted">Earlier, later</td>
+            <td className="text-xs text-muted">Earlier, later</td>
             {ORDER.map((t) => <th key={t} scope="col" className="pb-1 text-center font-bold text-ink">{label(t)}</th>)}
           </tr>
         </thead>
@@ -291,13 +306,13 @@ function Matrix({ data }: { data: Comparison }) {
                 const up = !same && b !== "none" && t !== "none" && ti < bi;
                 const down = !same && b !== "none" && t !== "none" && ti > bi;
                 const strength = both ? 0 : Math.sqrt(n / max);
-                const rgb = same ? "26,26,26" : up ? "23,112,63" : down ? "187,33,39" : "102,102,102";
-                const dark = strength > 0.55;
+                const rgb = same ? MOVEMENT_RGB.same : up ? MOVEMENT_RGB.up : down ? MOVEMENT_RGB.down : MOVEMENT_RGB.other;
+                const { alpha, dark } = readableCell(rgb, 0.08 + strength * 0.85);
                 return (
                   <td
                     key={t}
                     className={`tabular h-11 text-center ${dark ? "text-white" : "text-ink"} ${n === 0 ? "!text-muted" : ""}`}
-                    style={{ background: n && !both ? `rgba(${rgb},${0.08 + strength * 0.85})` : "#fafafa" }}
+                    style={{ background: n && !both ? `rgba(${rgb},${alpha})` : EMPTY_CELL }}
                   >
                     {both ? "–" : fmt.int(n)}
                   </td>
@@ -308,10 +323,10 @@ function Matrix({ data }: { data: Comparison }) {
         </tbody>
       </table>
       <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted" aria-hidden>
-        <li className="inline-flex items-center gap-1.5"><span className="size-3" style={{ background: "rgba(23,112,63,.6)" }} /> Moved up</li>
-        <li className="inline-flex items-center gap-1.5"><span className="size-3" style={{ background: "rgba(187,33,39,.6)" }} /> Moved down</li>
-        <li className="inline-flex items-center gap-1.5"><span className="size-3" style={{ background: "rgba(26,26,26,.6)" }} /> Same rating</li>
+        <li className="inline-flex items-center gap-1.5"><span className="size-3" style={{ background: `rgba(${MOVEMENT_RGB.up},.6)` }} /> Moved up</li>
+        <li className="inline-flex items-center gap-1.5"><span className="size-3" style={{ background: `rgba(${MOVEMENT_RGB.down},.6)` }} /> Moved down</li>
+        <li className="inline-flex items-center gap-1.5"><span className="size-3" style={{ background: `rgba(${MOVEMENT_RGB.same},.6)` }} /> Same rating</li>
       </ul>
-    </div>
+    </ScrollFrame>
   );
 }

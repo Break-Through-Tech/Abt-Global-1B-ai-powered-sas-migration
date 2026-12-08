@@ -1,5 +1,10 @@
 """Display labels for the UI. None of this changes how scores are calculated."""
 
+import csv
+from functools import lru_cache
+from pathlib import Path
+
+
 # (Program 1 table, MEASURE_GROUPS key, Program 2 score column, rescaled weight column, label)
 GROUPS = [
     ("OUTCOME_MORTALITY", "mortality", "Std_Outcomes_Mortality_score", "weight_Outcomes_Mortality", "Mortality"),
@@ -87,3 +92,50 @@ CCN_STATES.update({"65": "GU", "66": "MP", "67": "TX"})
 
 def state_from_ccn(ccn: str) -> str:
     return CCN_STATES.get(str(ccn)[:2], "Other")
+
+
+# Display-only names and locations from CMS Hospital General Information
+# (see data/Project_1/Reference/README.md). The pipeline never reads this file.
+HOSPITAL_INFO_PATH = Path(__file__).resolve().parents[2] / "data" / "Project_1" / "Reference" / "hospital_general_information.csv"
+
+
+@lru_cache(maxsize=1)
+def _hospital_info() -> dict[str, dict]:
+    if not HOSPITAL_INFO_PATH.exists():
+        return {}
+    with HOSPITAL_INFO_PATH.open(newline="", encoding="utf-8") as f:
+        return {row["PROVIDER_ID"]: row for row in csv.DictReader(f)}
+
+
+_KEEP_UPPER = {"UAB", "UPMC", "HCA", "LLC", "INC", "VA", "UCSF", "UCLA", "UC", "NYU", "OSF", "SSM", "CHI",
+               "MUSC", "UNC", "USC", "UT", "UVA", "UNM", "OHSU", "II", "III", "IV", "PC", "LP", "JFK", "MD", "DC"}
+_SMALL = {"of", "and", "the", "at", "in", "for", "on"}
+
+
+def _display_case(text: str) -> str:
+    """CMS publishes names in capitals; show them in title case, keeping common acronyms."""
+    if not text or not text.isupper():
+        return text
+    words = []
+    for i, word in enumerate(text.split()):
+        core = word.strip("(),.-'&/")
+        if core in _KEEP_UPPER:
+            words.append(word)
+        elif i > 0 and word.lower() in _SMALL:
+            words.append(word.lower())
+        else:
+            words.append("-".join(part.capitalize() for part in word.split("-")))
+    return " ".join(words)
+
+
+def hospital_info(ccn: str) -> dict:
+    """Name, city and state for a CCN. Name and city are None when CMS no longer lists the CCN."""
+    row = _hospital_info().get(str(ccn))
+    if row is None:
+        return {"name": None, "city": None, "state": state_from_ccn(ccn)}
+    return {"name": _display_case(row["name"]), "city": _display_case(row["city"]),
+            "state": row["state"] or state_from_ccn(ccn)}
+
+
+def hospital_state(ccn: str) -> str:
+    return hospital_info(ccn)["state"]

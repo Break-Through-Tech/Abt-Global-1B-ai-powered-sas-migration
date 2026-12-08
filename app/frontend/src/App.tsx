@@ -3,7 +3,7 @@ import {
   ShieldCheck, X,
 } from "lucide-react";
 import { useEffect, useRef, useState, type ComponentType } from "react";
-import { api, fmt, type RunSummary } from "./api";
+import { api, fmt, runOption, type RunSummary } from "./api";
 import { Notice, Skeleton, buttonClass } from "./components/ui";
 import { useMediaQuery } from "./hooks";
 import { ComparePage } from "./pages/Compare";
@@ -104,7 +104,7 @@ export default function App() {
       <header className="sticky top-0 z-30 flex items-center justify-between gap-3 bg-charcoal px-4 text-white lg:hidden print:hidden">
         <Lockup />
         <button
-          className="inline-flex min-h-11 items-center gap-2 px-2 text-[15px] font-semibold"
+          className="inline-flex min-h-11 items-center gap-2 px-2 text-ui font-semibold"
           aria-expanded={menuOpen}
           aria-controls="sidebar"
           onClick={() => setMenuOpen(true)}
@@ -127,14 +127,14 @@ function Lockup() {
       <a href="#/" className="flex items-center gap-3">
         <img src="/abt-logo.svg" alt="" className="size-9" />
         <span className="leading-none">
-          <span className="block text-[12px] font-semibold tracking-[0.02em] text-shell-text">Abt Global</span>
-          <span className="mt-0.5 block text-[18px] font-bold tracking-[-0.01em]">Star Ratings Studio</span>
+          <span className="block text-xs font-semibold tracking-[0.02em] text-shell-text">Abt Global</span>
+          <span className="mt-0.5 block text-lg font-bold tracking-[-0.01em]">Star Ratings Studio</span>
         </span>
       </a>
       {about?.environment && (
         <span
           title={`This is the ${about.environment} environment, not production`}
-          className="rounded-[3px] border border-[#f0b429] px-1.5 py-0.5 text-[11px] font-bold tracking-[0.06em] text-[#f0b429] uppercase"
+          className="rounded-[3px] border border-env px-1.5 py-0.5 text-xs font-bold tracking-[0.06em] text-env uppercase"
         >
           {about.environment}
         </span>
@@ -185,7 +185,7 @@ function Sidebar({ section, run, open, onClose }: {
         <nav aria-label="Main" className="mt-4 flex-1 px-3">
           {NAV_GROUPS.map((group) => (
             <div key={group.label} className="mb-5">
-              <p className="px-3 pb-1.5 text-[12px] font-semibold text-shell-text">{group.label}</p>
+              <p className="px-3 pb-1.5 text-xs font-semibold text-shell-text">{group.label}</p>
               <ul>
                 {group.items.map(({ path, label, icon: Icon }) => {
                   const active = section === path;
@@ -194,11 +194,11 @@ function Sidebar({ section, run, open, onClose }: {
                       <a
                         href={`#/${path}`}
                         aria-current={active ? "page" : undefined}
-                        className={`flex min-h-10 items-center gap-3 rounded-control px-3 text-[15px] font-semibold transition-colors duration-150 ${
-                          active ? "bg-white/10 text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]" : "text-[#d4d4d4] hover:bg-white/5 hover:text-white"
+                        className={`flex min-h-10 items-center gap-3 rounded-control px-3 text-ui font-semibold transition-colors duration-150 ${
+                          active ? "bg-white/10 text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]" : "text-shell-nav hover:bg-white/5 hover:text-white"
                         }`}
                       >
-                        <Icon aria-hidden className={`size-[18px] ${active ? "text-[#ff6b70]" : "text-shell-text"}`} />
+                        <Icon aria-hidden className={`size-[18px] ${active ? "text-shell-accent" : "text-shell-text"}`} />
                         {label}
                       </a>
                     </li>
@@ -209,7 +209,7 @@ function Sidebar({ section, run, open, onClose }: {
           ))}
         </nav>
 
-        <div className="space-y-3 border-t border-white/10 px-6 py-5 text-[13px] leading-relaxed text-shell-text">
+        <div className="space-y-3 border-t border-white/10 px-6 py-5 text-caption leading-relaxed text-shell-text">
           <p>Reproduced ratings. Not official CMS publications.</p>
           <ul className="space-y-0.5">
             <li><a href="#/accessibility" className="inline-flex min-h-6 items-center text-white underline decoration-white/30 underline-offset-4 hover:decoration-white">Accessibility</a></li>
@@ -224,7 +224,7 @@ function Sidebar({ section, run, open, onClose }: {
           )}
           <p className="tabular">
             Version {about?.version ?? "–"}
-            {about && <span className="block font-mono text-[12px]">pipeline {about.pipelineCommit.slice(0, 7)}</span>}
+            {about && <span className="block font-mono text-xs">pipeline {about.pipelineCommit.slice(0, 7)}</span>}
           </p>
         </div>
       </aside>
@@ -247,31 +247,29 @@ function RunPicker({ run }: { run: RunSummary }) {
 
   return (
     <div className="mx-3 mt-3 rounded-control bg-white/[0.06] p-3">
-      <label htmlFor="run-picker" className="block px-0.5 pb-1 text-[12px] font-semibold text-shell-text">Viewing run</label>
+      <label htmlFor="run-picker" className="block px-0.5 pb-1 text-xs font-semibold text-shell-text">Viewing run</label>
       <select
         id="run-picker"
         value={run.id}
         onChange={(e) => { const next = options.find((r) => r.id === e.target.value); if (next) setRun(next); }}
-        className="min-h-10 w-full rounded-control border border-white/20 bg-charcoal px-2 text-[14px] font-semibold text-white"
+        className="min-h-10 w-full rounded-control border border-white/20 bg-charcoal px-2 text-sm font-semibold text-white"
       >
         {options.map((r) => (
-          <option key={r.id} value={r.id}>
-            {r.label} ({new Date(r.createdAt).toLocaleDateString([], { dateStyle: "medium" })})
-          </option>
+          <option key={r.id} value={r.id}>{runOption(r)}</option>
         ))}
       </select>
-      <dl className="tabular mt-2.5 grid grid-cols-2 gap-x-3 px-0.5 text-[13px]">
+      <dl className="tabular mt-2.5 grid grid-cols-2 gap-x-3 px-0.5 text-caption">
         <dt className="text-shell-text">Hospitals</dt><dd className="text-right text-white">{fmt.int(run.kpis.hospitals)}</dd>
         <dt className="text-shell-text">Rated</dt><dd className="text-right text-white">{fmt.int(run.kpis.rated)}</dd>
       </dl>
-      <div className="mt-2 flex flex-col gap-0.5 px-0.5 text-[13px]">
+      <div className="mt-2 flex flex-col gap-0.5 px-0.5 text-caption">
         {run.isReference ? (
-          <a href="#/validation" className={`inline-flex min-h-6 items-center gap-1 font-semibold hover:underline ${allPass ? "text-[#7ee2a8]" : "text-[#ff8a8e]"}`}>
+          <a href="#/validation" className={`inline-flex min-h-6 items-center gap-1 font-semibold hover:underline ${allPass ? "text-shell-pass" : "text-shell-fail"}`}>
             {allPass ? <Check aria-hidden className="size-4" strokeWidth={2.5} /> : <X aria-hidden className="size-4" strokeWidth={2.5} />}
             {passed} of {run.validation.length} tables match SAS
           </a>
         ) : (
-          <span className="text-[#9cc7ef]">No SAS answer key for this input</span>
+          <span className="text-shell-info">No SAS answer key for this input</span>
         )}
         <a href={api.zipUrl(run.id)} download className="inline-flex min-h-6 items-center gap-1.5 font-semibold text-white hover:underline">
           <Download aria-hidden className="size-4" /> Download outputs

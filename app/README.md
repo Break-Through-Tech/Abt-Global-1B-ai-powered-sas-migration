@@ -37,7 +37,7 @@ sidebar opens from a Menu button.
 | Ratings | Dashboard for one run: state map, rating distribution, national averages, peer groups, state rankings. Selecting a state filters the distribution |
 | Run pipeline | Run on the July 2025 reference data or upload a new `.csv` / `.sas7bdat` measure file, name it, and manage saved runs |
 | Compare | Two saved runs side by side: rating counts, a movement matrix, and every hospital that changed |
-| Hospitals | Search by CCN, filter by state, star and peer group, sort any column. On wide screens a selected hospital opens beside the list |
+| Hospitals | Search by hospital name, city or CCN (press `/`), filter by state, star and peer group, sort any column, download the filtered list. Filters stay in the page address. On wide screens a selected hospital opens beside the list, with Previous and Next |
 | Hospital detail | Eligibility rules, how each group score feeds the summary score, every measure |
 | SAS parity | Cell-by-cell comparison of all nine output tables with the SAS `.sas7bdat` datasets |
 | Methodology | Each stage, the SAS program it replaces, and the Python module that does the work |
@@ -59,6 +59,9 @@ commit, package versions, step timings and validation results).
 * `app/backend/storage.py` saves every run to `RUNS_DIR` (default `app/runs/`, which git ignores) as
   `summary.json` plus gzip CSV tables, so runs survive restarts and stay readable without the app. The
   uploaded input file itself is not kept, only its SHA-256 fingerprint and the outputs.
+* `app/backend/reference.py` adds hospital names, cities and states for display from
+  `data/Project_1/Reference/hospital_general_information.csv` (CMS Hospital General Information; see the
+  README in that folder). The pipeline never reads this file, so it cannot change a rating.
 * `app/backend/compare.py` matches two runs by CCN and reports who moved up, moved down, became rated or
   stopped being rated.
 * `app/frontend/` is React, TypeScript, Vite and Tailwind. Brand colors, the Sofia Sans typeface and the

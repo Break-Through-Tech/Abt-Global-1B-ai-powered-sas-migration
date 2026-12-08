@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { MAP_RAMP, NO_DATA_FILL } from "../palette";
 import { fmt, type StateStats } from "../api";
 
 /* Equal-size tile per state so small states (RI, DE, DC) are as readable and clickable as large ones. */
@@ -47,7 +48,7 @@ export const METRICS: Record<MapMetric, { label: string; legend: string; format:
 };
 
 /* Five-step Abt red ramp, light to dark. Text flips to white from step 3. */
-const RAMP = ["#f7e4e5", "#e9b3b6", "#d1676c", "#b0262c", "#6e1418"];
+const RAMP = MAP_RAMP;
 const MIN_RATED = 5;
 
 function value(s: StateStats, metric: MapMetric): number | null {
@@ -85,7 +86,7 @@ export function StateMap({ states, metric, compact = false, interactive = true, 
   const other = byState["Other"];
 
   return (
-    <figure>
+    <figure className="@container">
       <div className="relative">
         <ol
           aria-label={`Map of US states: ${METRICS[metric].legend}`}
@@ -97,7 +98,7 @@ export function StateMap({ states, metric, compact = false, interactive = true, 
             const v = s ? value(s, metric) : null;
             const thin = !s || s.rated < MIN_RATED;
             const idx = v === null || thin ? -1 : step(v, cuts);
-            const bg = idx < 0 ? "#f5f5f5" : RAMP[idx];
+            const bg = idx < 0 ? NO_DATA_FILL : RAMP[idx];
             const dark = idx >= 3; // white text only where it keeps 4.5:1 contrast
             // The accessible name starts with the visible text (code, then value) so voice control users can say what they see.
             const shown = s ? (thin ? `n=${s.rated}` : METRICS[metric].format(s)) : "";
@@ -106,13 +107,13 @@ export function StateMap({ states, metric, compact = false, interactive = true, 
               : `${code}, ${STATE_NAMES[code]}: no hospitals in this input`;
             const tileClass = `flex aspect-square flex-col items-center justify-center leading-none transition-[outline-color] duration-150 ${
               dark ? "text-white" : "text-ink"
-            } ${thin ? "outline-1 -outline-offset-1 outline-dashed outline-[#a6a6a6]" : ""}`;
+            } ${thin ? "outline-1 -outline-offset-1 outline-dashed outline-no-data" : ""}`;
             const content = (
               <>
-                <span className={`font-bold ${compact ? "text-[10px]" : "text-[13px] sm:text-[15px]"}`}>{code}</span>
+                <span className={`font-bold ${compact ? "text-xs" : "text-caption @[30rem]:text-ui"}`}>{code}</span>
                 {!compact && s && " "}
                 {!compact && s && (
-                  <span className={`tabular mt-0.5 hidden text-[11px] sm:block ${dark ? "text-white" : "text-ink"}`}>
+                  <span className={`tabular mt-0.5 hidden text-xs @[30rem]:block ${dark ? "text-white" : "text-ink"}`}>
                     {shown}
                   </span>
                 )}
@@ -170,7 +171,7 @@ export function StateMap({ states, metric, compact = false, interactive = true, 
                   <dt className="text-muted">Rated 4 or 5 stars</dt><dd className="text-right font-semibold text-ink">{METRICS.shareHigh.format(focus)}</dd>
                   <dt className="text-muted">Hospitals rated</dt><dd className="text-right font-semibold text-ink">{focus.rated} of {focus.hospitals}</dd>
                 </dl>
-                <p className="mt-2 text-[13px] text-abt-red">{onSelect ? (selected === focus.state ? "Select again to clear the filter" : "Select to filter the dashboard") : "Select to see these hospitals"}</p>
+                <p className="mt-2 text-caption text-abt-red">{onSelect ? (selected === focus.state ? "Select again to clear the filter" : "Select to filter the dashboard") : "Select to see these hospitals"}</p>
               </>
             )}
           </div>
@@ -183,12 +184,12 @@ export function StateMap({ states, metric, compact = false, interactive = true, 
           {RAMP.map((c, i) => (
             <span key={c} className="inline-flex flex-col items-start">
               <span className="block h-3 w-10" style={{ background: c }} />
-              <span className="mt-1 h-3 text-[11px]">{i === 0 ? "" : fmtCut(cuts[i - 1])}</span>
+              <span className="mt-1 h-3 text-xs">{i === 0 ? "" : fmtCut(cuts[i - 1])}</span>
             </span>
           ))}
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span aria-hidden className="inline-block size-3 bg-surface outline-1 -outline-offset-1 outline-dashed outline-[#a6a6a6]" />
+          <span aria-hidden className="inline-block size-3 bg-surface outline-1 -outline-offset-1 outline-dashed outline-no-data" />
           Fewer than {MIN_RATED} rated hospitals
         </span>
         {other && <span>{other.hospitals} hospitals have a CCN without a state code</span>}
@@ -208,8 +209,8 @@ export function StateTable({ states, dense = false }: { states: StateStats[]; de
   const rows = sortedStates(states);
   const cell = dense ? "px-2 py-[2px]" : "px-3 py-1.5";
   return (
-    <table className={`w-full ${dense ? "text-[12.5px] leading-snug" : "text-[14px]"}`}>
-      <thead className="bg-surface text-left text-[13px] font-bold whitespace-nowrap text-muted">
+    <table className={`w-full ${dense ? "text-caption leading-snug" : "text-sm"}`}>
+      <thead className="bg-surface text-left text-caption font-bold whitespace-nowrap text-muted">
         <tr>
           <th scope="col" className="px-3 py-2">State</th>
           <th scope="col" className="px-3 py-2 text-right">Hospitals</th>

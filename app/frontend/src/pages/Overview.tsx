@@ -4,7 +4,7 @@ import { fmt, GROUP_WEIGHTS, type RunSummary, type StateStats } from "../api";
 import { RatingStrip, RatingStripLegend, StarDistribution } from "../components/charts";
 import { METRICS, STATE_NAMES, StateMap, StateTable, type MapMetric } from "../components/StateMap";
 import { Term } from "../components/Term";
-import { PageHeader, Section, buttonClass, tableHead } from "../components/ui";
+import { PageHeader, Section, buttonClass, tableHead, ScrollFrame } from "../components/ui";
 
 const MIN_RATED = 5;
 
@@ -40,21 +40,25 @@ export function OverviewPage({ run }: { run: RunSummary }) {
         {fmt.int(kpis.rated)} of {fmt.int(kpis.hospitals)} hospitals ({fmt.pct(kpis.rated / kpis.hospitals)}) are rated.
         {" "}{fmt.int(kpis.notRated)} fell short of the <Term id="thresholds">reporting thresholds</Term>.
         {" "}National <Term id="summary-score">summary score</Term> {fmt.score(national.summary)}.
+        {" "}{kpis.measuresUsed} <Term id="measure">measures</Term> used,{" "}
+        {run.excludedMeasures.length === 0
+          ? "none dropped for low volume."
+          : `${run.excludedMeasures.length} dropped for low volume (${run.excludedMeasures.map((m) => m.label).join(", ")}).`}
       </PageHeader>
 
       <div className="grid gap-x-10 gap-y-10 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <Section
           title="Ratings by state"
-          description={selected ? undefined : "Select a state to filter the distribution. State comes from each hospital's CCN."}
+          description="State comes from CMS's hospital listing, or from the CCN when a hospital is not listed."
           action={
-            <div role="radiogroup" aria-label="Map shows" className="inline-flex rounded-control border border-[#999] p-0.5">
+            <div role="radiogroup" aria-label="Map shows" className="inline-flex rounded-control border border-control p-0.5">
               {(Object.keys(METRICS) as MapMetric[]).map((m) => (
                 <button
                   key={m}
                   role="radio"
                   aria-checked={metric === m}
                   onClick={() => setMetric(m)}
-                  className={`min-h-10 rounded-[3px] px-3 text-[14px] font-semibold transition-colors duration-150 ${
+                  className={`min-h-10 rounded-[3px] px-3 text-sm font-semibold transition-colors duration-150 ${
                     metric === m ? "bg-ink text-white" : "text-ink hover:bg-surface"
                   }`}
                 >
@@ -65,6 +69,16 @@ export function OverviewPage({ run }: { run: RunSummary }) {
           }
         >
           <StateMap states={run.states} metric={metric} selected={selected} onSelect={setSelected} />
+          <p aria-live="polite" className="mt-3 min-h-6 text-ui text-body">
+            {state ? (
+              <>
+                <strong className="text-ink">{STATE_NAMES[state.state]}</strong>: average {METRICS.averageStar.format(state)} stars,{" "}
+                {METRICS.shareHigh.format(state)} rated 4 or 5 stars, {fmt.int(state.rated)} of {fmt.int(state.hospitals)} hospitals rated.
+              </>
+            ) : (
+              <span className="text-muted">Select a state to see its numbers here and filter the distribution.</span>
+            )}
+          </p>
         </Section>
 
         <div className="space-y-10">
@@ -98,7 +112,7 @@ export function OverviewPage({ run }: { run: RunSummary }) {
             title="National averages"
             description={<><Term id="standardized">Standardized</Term> <Term id="group-score">group scores</Term>. 0 is the national mean.{nationalNote}</>}
           >
-            <table className="w-full text-[15px]">
+            <table className="w-full text-ui">
               <thead className={tableHead}>
                 <tr>
                   <th scope="col" className="px-3 py-2">Measure group</th>
@@ -126,8 +140,8 @@ export function OverviewPage({ run }: { run: RunSummary }) {
           description={<>Stars are assigned within each <Term id="peer-group">peer group</Term>.{nationalNote}</>}
           action={<RatingStripLegend />}
         >
-          <div tabIndex={0} role="region" aria-label="Table, scrolls sideways on small screens" className="relative overflow-x-auto">
-            <table className="w-full min-w-[560px] text-[15px]">
+          <ScrollFrame label="Ratings within each peer group">
+            <table className="w-full min-w-[560px] text-ui">
               <thead className={tableHead}>
                 <tr>
                   <th scope="col" className="px-3 py-2">Peer group</th>
@@ -151,7 +165,7 @@ export function OverviewPage({ run }: { run: RunSummary }) {
                 })}
               </tbody>
             </table>
-          </div>
+          </ScrollFrame>
         </Section>
 
         <Section
@@ -169,9 +183,9 @@ export function OverviewPage({ run }: { run: RunSummary }) {
         <summary className="flex min-h-12 cursor-pointer items-center font-semibold text-ink hover:bg-surface">
           Every state as a table
         </summary>
-        <div tabIndex={0} role="region" aria-label="Table, scrolls sideways on small screens" className="relative overflow-x-auto pb-4">
+        <ScrollFrame label="Every state" className="pb-4">
           <StateTable states={run.states} />
-        </div>
+        </ScrollFrame>
       </details>
     </>
   );
@@ -185,13 +199,13 @@ function Ranking({ title, rows, metric, onPick }: {
 }) {
   return (
     <div>
-      <h3 className="mb-1.5 text-[14px] text-heading">{title}</h3>
+      <h3 className="mb-1.5 text-sm text-heading">{title}</h3>
       <ol className="divide-y divide-line-soft border-t border-line-soft">
         {rows.map(({ s }) => (
           <li key={s.state}>
             <button
               onClick={() => { onPick(s.state); window.scrollTo({ top: 0, behavior: "smooth" }); }}
-              className="flex min-h-10 w-full items-center justify-between gap-3 text-left text-[15px] hover:text-abt-red"
+              className="flex min-h-10 w-full items-center justify-between gap-3 text-left text-ui hover:text-abt-red"
             >
               <span className="font-semibold text-ink">{STATE_NAMES[s.state]}</span>
               <span className="tabular font-semibold text-ink">{METRICS[metric].format(s)}</span>

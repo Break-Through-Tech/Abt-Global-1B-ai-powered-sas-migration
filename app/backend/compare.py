@@ -9,7 +9,7 @@ import pandas as pd
 from pipeline import PipelineResult
 from pipeline.run import ID_COL
 
-from .reference import state_from_ccn
+from .reference import hospital_info
 
 STATUSES = ["up", "down", "same", "newly_rated", "no_longer_rated", "added", "removed", "unrated"]
 RATINGS = ["1", "2", "3", "4", "5", "none"]
@@ -82,7 +82,8 @@ def compare_runs(base: PipelineResult, target: PipelineResult) -> dict:
         "changes": [
             {
                 "id": r[ID_COL],
-                "state": state_from_ccn(r[ID_COL]),
+                "name": (info := hospital_info(r[ID_COL]))["name"],
+                "state": info["state"],
                 "status": r["status"],
                 "before": _num(r["star_base"]) and int(r["star_base"]),
                 "after": _num(r["star_target"]) and int(r["star_target"]),

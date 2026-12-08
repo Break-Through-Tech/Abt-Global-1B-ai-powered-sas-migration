@@ -69,14 +69,15 @@ export type ChangeStatus = "up" | "down" | "same" | "newly_rated" | "no_longer_r
 export type RatingKey = "1" | "2" | "3" | "4" | "5" | "none";
 
 export interface Comparison {
-  base: Pick<RunSummary, "id" | "label" | "source" | "createdAt" | "input" | "kpis" | "national">;
-  target: Pick<RunSummary, "id" | "label" | "source" | "createdAt" | "input" | "kpis" | "national">;
+  base: Pick<RunSummary, "id" | "label" | "source" | "createdAt" | "input" | "kpis" | "national" | "manifest">;
+  target: Pick<RunSummary, "id" | "label" | "source" | "createdAt" | "input" | "kpis" | "national" | "manifest">;
   sameInput: boolean;
   counts: Record<ChangeStatus, number>;
   matrix: Record<RatingKey, Record<RatingKey, number>>;
   distribution: { base: StarCounts; target: StarCounts };
   changes: {
     id: string;
+    name: string | null;
     state: string;
     status: ChangeStatus;
     before: number | null;
@@ -89,6 +90,8 @@ export interface Comparison {
 
 export interface HospitalRow {
   id: string;
+  name: string | null;
+  city: string | null;
   state: string;
   star: number | null;
   summary: number | null;
@@ -104,6 +107,8 @@ export interface HospitalRow {
 
 export interface HospitalDetail {
   id: string;
+  name: string | null;
+  city: string | null;
   state: string;
   star: number | null;
   summary: number | null;
@@ -133,6 +138,19 @@ export const GROUP_LABELS: Record<GroupKey, string> = {
   process: "Timely & Effective Care",
 };
 
+/** Plain names for the nine pipeline output tables (SAS file names). */
+export const TABLE_LABELS: Record<string, string> = {
+  STD_DATA_2025JUL_ANALYSIS: "Standardized analysis dataset",
+  MEASURE_AVERAGE_STDDEV_2025JUL: "Measure means and standard deviations",
+  OUTCOME_MORTALITY: "Mortality group scores",
+  OUTCOME_SAFETY: "Safety of Care group scores",
+  OUTCOME_READMISSION: "Readmission group scores",
+  PTEXP: "Patient Experience group scores",
+  PROCESS: "Timely & Effective Care group scores",
+  STAR_2025JUL: "Summary scores and star ratings",
+  NATIONAL_AVERAGE_2025JUL: "National averages",
+};
+
 export const GROUP_WEIGHTS: Record<GroupKey, number> = {
   mortality: 0.22,
   safety: 0.22,
@@ -140,6 +158,27 @@ export const GROUP_WEIGHTS: Record<GroupKey, number> = {
   patient_experience: 0.22,
   process: 0.12,
 };
+
+const hospitalCache = new Map<string, Promise<HospitalRow[]>>();
+
+type RunLike = Pick<RunSummary, "id" | "label" | "createdAt" | "manifest">;
+
+const runWhen = (r: RunLike) => new Date(r.createdAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+const runCode = (r: RunLike) => (r.manifest?.pipelineCommit && r.manifest.pipelineCommit !== "local" ? r.manifest.pipelineCommit.slice(0, 7) : null);
+
+/** Full description for pickers: name, when it ran, and which code version scored it. */
+export const runOption = (r: RunLike) => [r.label, runWhen(r), runCode(r) && `code ${runCode(r)}`].filter(Boolean).join(", ");
+
+/** Short name for sentences. Adds the time, and the code version if needed, when another run shares the name. */
+export function runName(r: RunLike, others: RunLike[] = []) {
+  const twins = others.filter((o) => o.id !== r.id && o.label === r.label);
+  if (twins.length === 0) return r.label;
+  const sameTime = twins.some((o) => runWhen(o) === runWhen(r));
+  return `${r.label} (${runWhen(r)}${sameTime && runCode(r) ? `, code ${runCode(r)}` : ""})`;
+}
+
+/** Display name for a hospital: its CMS name, or its CCN when CMS no longer lists it. */
+export const hospitalName = (h: { id: string; name: string | null }) => h.name ?? `CCN ${h.id}`;
 
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, init);
@@ -161,7 +200,15 @@ export const api = {
   about: () => request<AboutInfo>("/api/about"),
   runs: () => request<RunSummary[]>("/api/runs"),
   run: (id: string) => request<RunSummary>(`/api/runs/${id}`),
-  hospitals: (id: string) => request<HospitalRow[]>(`/api/runs/${id}/hospitals`),
+  /** A run's hospital list never changes, so it is fetched once per run and kept in memory. */
+  hospitals: (id: string) => {
+    if (!hospitalCache.has(id)) {
+      const pending = request<HospitalRow[]>(`/api/runs/${id}/hospitals`);
+      pending.catch(() => hospitalCache.delete(id));
+      hospitalCache.set(id, pending);
+    }
+    return hospitalCache.get(id)!;
+  },
   hospital: (id: string, ccn: string) => request<HospitalDetail>(`/api/runs/${id}/hospitals/${ccn}`),
   start: (file?: File, label = "") => {
     const body = new FormData();

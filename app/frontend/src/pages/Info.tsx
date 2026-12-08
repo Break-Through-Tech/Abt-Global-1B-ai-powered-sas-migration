@@ -14,7 +14,7 @@ function Contact({ about }: { about: AboutInfo | null }) {
 }
 
 function Prose({ children }: { children: ReactNode }) {
-  return <div className="max-w-[68ch] space-y-3 text-[16px] leading-relaxed [&_li]:pl-1 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5">{children}</div>;
+  return <div className="max-w-[68ch] space-y-3 text-base leading-relaxed [&_li]:pl-1 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5">{children}</div>;
 }
 
 /** Scrolls to "#/help#term" anchors after render. */
@@ -58,7 +58,7 @@ export function HelpPage({ about }: { about: AboutInfo | null }) {
               </p>
               <p>
                 Built by the Break Through Tech AI Studio team for Abt Global. Version {about?.version ?? "–"}
-                {about && <>, pipeline commit <span className="tabular font-mono text-[14px]">{about.pipelineCommit.slice(0, 7)}</span></>}.
+                {about && <>, pipeline commit <span className="tabular font-mono text-sm">{about.pipelineCommit.slice(0, 7)}</span></>}.
               </p>
               <p>Questions or problems: <Contact about={about} />.</p>
             </Prose>

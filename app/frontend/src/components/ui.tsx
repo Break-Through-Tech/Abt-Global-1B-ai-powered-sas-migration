@@ -62,9 +62,9 @@ export function PageHeader({ title, meta, children, actions }: {
   return (
     <header className="mb-7 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-b border-line pb-5">
       <div className="max-w-[80ch]">
-        <h1 className="text-[1.75rem] leading-[1.15] tracking-[-0.01em] text-ink">{title}</h1>
+        <h1 className="text-display leading-[1.15] tracking-[-0.01em] text-ink">{title}</h1>
         {meta && <div className="tabular mt-1.5 text-sm font-semibold text-muted">{meta}</div>}
-        {children && <div className="mt-1.5 text-[15px] leading-relaxed text-body">{children}</div>}
+        {children && <div className="mt-1.5 text-ui leading-relaxed text-body">{children}</div>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </header>
@@ -112,16 +112,25 @@ export function Skeleton({ className = "" }: { className?: string }) {
 }
 
 const base =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-5 text-[17px] font-bold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-45";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-5 text-lead font-bold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-45";
 
 export const buttonClass = {
   /* Abt's own CTA: red fill, 5px radius */
   primary: `${base} bg-abt-red text-white hover:bg-abt-red-dark active:bg-abt-red-dark`,
   /* Abt's dark button */
-  dark: `${base} bg-ink text-white hover:bg-[#333] active:bg-black`,
+  dark: `${base} bg-ink text-white hover:bg-ink-hover active:bg-black`,
   secondary: `${base} border border-ink bg-white text-ink hover:bg-surface active:bg-line-soft`,
   link:
-    "inline-flex min-h-11 items-center gap-1.5 text-[15px] font-bold text-abt-red underline-offset-4 hover:underline",
+    "inline-flex min-h-11 items-center gap-1.5 text-ui font-bold text-abt-red underline-offset-4 hover:underline",
 };
 
-export const tableHead = "bg-surface text-left text-[13px] font-bold tracking-[0.02em] text-muted";
+/** A table that scrolls sideways inside its own frame on narrow screens. The label names the table for screen readers. */
+export function ScrollFrame({ label, children, className = "" }: { label: string; children: ReactNode; className?: string }) {
+  return (
+    <div tabIndex={0} role="region" aria-label={label} className={`relative overflow-x-auto ${className}`}>
+      {children}
+    </div>
+  );
+}
+
+export const tableHead = "bg-surface text-left text-caption font-bold tracking-[0.02em] text-muted";

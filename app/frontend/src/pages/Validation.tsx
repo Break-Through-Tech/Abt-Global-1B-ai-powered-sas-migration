@@ -1,19 +1,7 @@
 import type { ReactNode } from "react";
 import { Term } from "../components/Term";
-import { api, fmt, type RunSummary } from "../api";
-import { Notice, PageHeader, Section, StatusBadge, tableHead } from "../components/ui";
-
-const TABLE_LABELS: Record<string, string> = {
-  STD_DATA_2025JUL_ANALYSIS: "Standardized analysis dataset",
-  MEASURE_AVERAGE_STDDEV_2025JUL: "Measure means and standard deviations",
-  OUTCOME_MORTALITY: "Mortality group scores",
-  OUTCOME_SAFETY: "Safety of Care group scores",
-  OUTCOME_READMISSION: "Readmission group scores",
-  PTEXP: "Patient Experience group scores",
-  PROCESS: "Timely & Effective Care group scores",
-  STAR_2025JUL: "Summary scores and star ratings",
-  NATIONAL_AVERAGE_2025JUL: "National averages",
-};
+import { api, fmt, type RunSummary, TABLE_LABELS } from "../api";
+import { Notice, PageHeader, Section, StatusBadge, tableHead, ScrollFrame } from "../components/ui";
 
 export function ValidationPage({ run }: { run: RunSummary }) {
   const checks = run.validation;
@@ -47,8 +35,8 @@ export function ValidationPage({ run }: { run: RunSummary }) {
           </div>
 
           <Section title="Table by table">
-            <div tabIndex={0} role="region" aria-label="Table, scrolls sideways on small screens" className="relative overflow-x-auto">
-              <table className="w-full min-w-[760px] text-[15px]">
+            <ScrollFrame label="Table by table">
+              <table className="w-full min-w-[760px] text-ui">
                 <thead className={tableHead}>
                   <tr>
                     <th scope="col" className="px-3 py-2">Output table</th>
@@ -65,7 +53,7 @@ export function ValidationPage({ run }: { run: RunSummary }) {
                     <tr key={c.table}>
                       <th scope="row" className="px-3 py-2.5 text-left font-normal">
                         <span className="block font-semibold text-ink">{TABLE_LABELS[c.table] ?? c.table}</span>
-                        <a href={api.csvUrl(run.id, c.table)} download className="tabular text-[13px] text-muted underline decoration-line hover:text-abt-red">
+                        <a href={api.csvUrl(run.id, c.table)} download className="tabular text-caption text-muted underline decoration-line hover:text-abt-red">
                           {c.table}.csv
                         </a>
                       </th>
@@ -79,13 +67,13 @@ export function ValidationPage({ run }: { run: RunSummary }) {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </ScrollFrame>
           </Section>
         </>
       )}
 
       <Section className="mt-14" title="Run record" description="The same record is saved as manifest.json in every download.">
-        <dl className="grid gap-x-12 text-[15px] sm:grid-cols-2">
+        <dl className="grid gap-x-12 text-ui sm:grid-cols-2">
           <Item label="Run" value={run.id} mono />
           <Item label="Started" value={new Date(run.createdAt).toLocaleString([], { dateStyle: "medium", timeStyle: "medium" })} />
           <Item label="Input" value={run.source} />
@@ -104,7 +92,7 @@ function Item({ label, value, mono }: { label: ReactNode; value: string; mono?: 
   return (
     <div className="min-w-0 border-b border-line-soft py-2.5">
       <dt className="text-sm text-muted">{label}</dt>
-      <dd className={`break-all text-ink ${mono ? "tabular font-mono text-[13px]" : ""}`}>{value}</dd>
+      <dd className={`break-all text-ink ${mono ? "tabular font-mono text-caption" : ""}`}>{value}</dd>
     </div>
   );
 }

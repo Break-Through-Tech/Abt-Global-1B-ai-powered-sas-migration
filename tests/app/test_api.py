@@ -107,3 +107,12 @@ def test_about_reports_version_and_hides_unset_settings(client):
     about = client.get("/api/about").json()
     assert about["version"]
     assert about["environment"] is None or isinstance(about["environment"], str)
+
+
+def test_hospital_list_is_compressed_and_cacheable(client):
+    run_id = client.get("/api/runs/latest").json()["id"]
+    res = client.get(f"/api/runs/{run_id}/hospitals", headers={"Accept-Encoding": "gzip"})
+    assert res.headers.get("content-encoding") == "gzip"
+    assert "max-age" in res.headers.get("cache-control", "")
+    named = [h for h in res.json() if h["name"]]
+    assert len(named) > 4000

@@ -28,6 +28,7 @@ COPY app/__init__.py app/__init__.py
 COPY app/backend app/backend
 COPY data/Project_1/src data/Project_1/src
 COPY data/Project_1/Starrating/alldata_2025jul.csv data/Project_1/Starrating/
+COPY data/Project_1/Reference/hospital_general_information.csv data/Project_1/Reference/
 COPY ["data/Project_1/SAS Output/*.sas7bdat", "data/Project_1/SAS Output/"]
 COPY --from=web /web/dist app/frontend/dist
 

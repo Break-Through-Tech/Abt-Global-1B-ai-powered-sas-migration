@@ -2,7 +2,7 @@ import { Check, FileUp, Loader2, Trash2 } from "lucide-react";
 import { Term } from "../components/Term";
 import { useEffect, useState, type DragEvent } from "react";
 import { api, fmt, type RunSummary } from "../api";
-import { Notice, PageHeader, Section, buttonClass, tableHead } from "../components/ui";
+import { Notice, PageHeader, ScrollFrame, Section, buttonClass, tableHead } from "../components/ui";
 import { navigate, useRun } from "../state";
 
 const PROGRAMS = [
@@ -73,14 +73,14 @@ export function RunPage() {
               onDragLeave={() => setDragging(false)}
               onDrop={onDrop}
               className={`flex cursor-pointer items-center gap-4 rounded-control border border-dashed px-5 py-6 transition-colors duration-150 ${
-                dragging ? "border-abt-red bg-abt-red-tint" : "border-[#999] hover:border-ink hover:bg-surface"
+                dragging ? "border-abt-red bg-abt-red-tint" : "border-control hover:border-ink hover:bg-surface"
               }`}
             >
               <FileUp aria-hidden className="size-7 shrink-0 text-ink" strokeWidth={1.5} />
               <span>
                 <span className="block font-bold text-ink">{file ? file.name : "Choose a measure file"}</span>
                 <span className="block text-sm text-muted">
-                  {file ? `${(file.size / 1e6).toFixed(1)} MB, ready to run` : "CSV or SAS dataset with the same columns as alldata_2025jul. Or drag it here."}
+                  {file ? `${(file.size / 1e6).toFixed(1)} MB, ready to run` : "CSV or SAS dataset with a PROVIDER_ID column and the CMS measure columns, laid out like alldata_2025jul. Or drag it here."}
                 </span>
               </span>
               <input id="file" type="file" accept=".csv,.sas7bdat" className="sr-only" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
@@ -93,7 +93,7 @@ export function RunPage() {
                 maxLength={80}
                 onChange={(e) => setLabel(e.target.value)}
                 placeholder="e.g. October 2025 release"
-                className="min-h-11 w-full rounded-control border border-[#999] bg-white px-3 focus:border-ink"
+                className="min-h-11 w-full rounded-control border border-control bg-white px-3 focus:border-ink"
               />
               <p className="mt-1 text-sm text-muted">Used in comparisons and reports. Defaults to the file name.</p>
             </div>
@@ -123,8 +123,8 @@ export function RunPage() {
             <div className="space-y-6">
               {PROGRAMS.map((p) => (
                 <div key={p.n}>
-                  <h3 className="mb-1 text-[15px] text-heading">{p.title}</h3>
-                  <table className="w-full text-[15px]">
+                  <h3 className="mb-1 text-ui text-heading">{p.title}</h3>
+                  <table className="w-full text-ui">
                     <tbody className="divide-y divide-line-soft">
                       {(run?.steps ?? []).filter((s) => s.program === p.n).map((s) => (
                         <tr key={s.name} className={busy ? "opacity-50" : undefined}>
@@ -154,8 +154,8 @@ export function RunPage() {
       </div>
 
       <Section className="mt-14" title="Saved runs" description="Every run is saved on the server and kept until you delete it.">
-        <div tabIndex={0} role="region" aria-label="Table, scrolls sideways on small screens" className="relative overflow-x-auto">
-          <table className="w-full min-w-[640px] text-[15px]">
+        <ScrollFrame label="Saved runs">
+          <table className="w-full min-w-[640px] text-ui">
             <thead className={tableHead}>
               <tr>
                 <th scope="col" className="px-3 py-2">Started</th>
@@ -170,16 +170,21 @@ export function RunPage() {
               {history.map((h) => (
                 <tr key={h.id} className={h.id === run?.id ? "bg-surface" : undefined}>
                   <td className="tabular px-3 py-2.5 whitespace-nowrap">{new Date(h.createdAt).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</td>
-                  <td className="px-3 py-2.5 font-semibold text-ink">{h.label}</td>
+                  <td className="px-3 py-2.5">
+                    <span className="block font-semibold text-ink">{h.label}</span>
+                    {h.manifest.pipelineCommit !== "local" && (
+                      <span className="tabular block font-mono text-xs text-muted">code {h.manifest.pipelineCommit.slice(0, 7)}</span>
+                    )}
+                  </td>
                   <td className="px-3 py-2.5 text-muted">{h.source}</td>
                   <td className="tabular px-3 py-2.5 text-right">{fmt.int(h.kpis.rated)}</td>
-                  <td className="tabular px-3 py-2.5 font-mono text-[13px] text-muted">{h.input.sha256.slice(0, 16)}</td>
+                  <td className="tabular px-3 py-2.5 font-mono text-caption text-muted">{h.input.sha256.slice(0, 16)}</td>
                   <td className="px-3 py-1 text-right whitespace-nowrap">
                     {confirming === h.id ? (
                       <span className="inline-flex items-center gap-3">
                         <span className="text-sm text-ink">Delete this run?</span>
                         <button className={buttonClass.link} onClick={() => remove(h.id)}>Delete</button>
-                        <button className="min-h-11 text-[15px] font-bold text-ink hover:underline" onClick={() => setConfirming(null)}>Cancel</button>
+                        <button className="min-h-11 text-ui font-bold text-ink hover:underline" onClick={() => setConfirming(null)}>Cancel</button>
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-4">
@@ -204,7 +209,7 @@ export function RunPage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollFrame>
       </Section>
     </>
   );

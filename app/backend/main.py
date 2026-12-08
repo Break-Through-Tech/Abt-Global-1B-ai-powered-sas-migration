@@ -24,6 +24,7 @@ from pathlib import Path
 
 import pandas as pd
 from fastapi import Body, FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -42,7 +43,8 @@ from .reference import (  # noqa: E402
     GROUPS,
     MEASURE_LABELS,
     NATIONAL_COLUMNS,
-    state_from_ccn,
+    hospital_info,
+    hospital_state,
 )
 from .storage import RunStore  # noqa: E402
 
@@ -97,7 +99,7 @@ def star_distribution(star: pd.DataFrame) -> dict:
 
 def state_summary(star: pd.DataFrame) -> list[dict]:
     """Hospitals, rated hospitals and rating mix per state (state read from the CCN)."""
-    df = pd.DataFrame({"state": star[ID_COL].map(state_from_ccn), "star": star["star"]})
+    df = pd.DataFrame({"state": star[ID_COL].map(hospital_state), "star": star["star"]})
     out = []
     for state, part in df.groupby("state"):
         rated = part["star"].dropna()
@@ -191,6 +193,11 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(title="Star Ratings Studio", docs_url="/api/docs", openapi_url="/api/openapi.json",
               lifespan=lifespan)
+# The hospital list is about 1.2 MB of JSON. Gzip brings it to about a third (360 KB).
+app.add_middleware(GZipMiddleware, minimum_size=1024)
+
+# A saved run never changes, so its per-run responses can be cached by the browser.
+RUN_CACHE = {"Cache-Control": "private, max-age=86400"}
 
 
 @app.get("/api/health")
@@ -263,7 +270,7 @@ def delete_run(run_id: str) -> Response:
 def compare(base: str, target: str) -> dict:
     base_summary, target_summary = store.summary(base), store.summary(target)
     result = compare_runs(store.result(base_summary["id"]), store.result(target_summary["id"]))
-    pick = ("id", "label", "source", "createdAt", "input", "kpis", "national")
+    pick = ("id", "label", "source", "createdAt", "input", "kpis", "national", "manifest")
     return {
         "base": {k: base_summary.get(k) for k in pick},
         "target": {k: target_summary.get(k) for k in pick},
@@ -273,11 +280,16 @@ def compare(base: str, target: str) -> dict:
 
 
 @app.get("/api/runs/{run_id}/hospitals")
-def hospitals(run_id: str) -> list[dict]:
+def hospitals(run_id: str, response: Response) -> list[dict]:
+    if run_id != "latest":
+        response.headers.update(RUN_CACHE)
     star: pd.DataFrame = store.result(run_id).star
+    info = star[ID_COL].map(hospital_info)
     out = pd.DataFrame({
         "id": star[ID_COL],
-        "state": star[ID_COL].map(state_from_ccn),
+        "name": info.map(lambda i: i["name"]),
+        "city": info.map(lambda i: i["city"]),
+        "state": info.map(lambda i: i["state"]),
         "star": star["star"],
         "summary": star["summary_score"],
         "peer": star["cnt_grp"].map(peer_label).astype("Int64"),
@@ -290,7 +302,9 @@ def hospitals(run_id: str) -> list[dict]:
 
 
 @app.get("/api/runs/{run_id}/hospitals/{provider_id}")
-def hospital_detail(run_id: str, provider_id: str) -> dict:
+def hospital_detail(run_id: str, provider_id: str, response: Response) -> dict:
+    if run_id != "latest":
+        response.headers.update(RUN_CACHE)
     result: PipelineResult = store.result(run_id)
     rows = result.star[result.star[ID_COL] == provider_id]
     if rows.empty:
@@ -319,9 +333,12 @@ def hospital_detail(run_id: str, provider_id: str) -> dict:
             "measures": measures,
         })
 
+    info = hospital_info(provider_id)
     return {
         "id": provider_id,
-        "state": state_from_ccn(provider_id),
+        "name": info["name"],
+        "city": info["city"],
+        "state": info["state"],
         "star": clean(row["star"]),
         "summary": clean(row["summary_score"]),
         "eligible": bool(row["report_indicator"] == 1),
@@ -359,8 +376,18 @@ def export_zip(run_id: str) -> StreamingResponse:
         "Content-Disposition": f'attachment; filename="star-ratings-{run_id}.zip"'})
 
 
+class ImmutableAssets(StaticFiles):
+    """Built assets have content hashes in their names, so they can be cached for a year."""
+
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        if response.status_code == 200:
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        return response
+
+
 if STATIC_DIR.exists():
-    app.mount("/assets", StaticFiles(directory=STATIC_DIR / "assets"), name="assets")
+    app.mount("/assets", ImmutableAssets(directory=STATIC_DIR / "assets"), name="assets")
 
     @app.get("/{path:path}", include_in_schema=False)
     def spa(path: str) -> FileResponse:
@@ -369,4 +396,5 @@ if STATIC_DIR.exists():
         file = STATIC_DIR / path
         if path and file.is_file() and STATIC_DIR in file.resolve().parents:
             return FileResponse(file)
-        return FileResponse(STATIC_DIR / "index.html")
+        # index.html names the current asset hashes, so it must always be checked for updates.
+        return FileResponse(STATIC_DIR / "index.html", headers={"Cache-Control": "no-cache"})

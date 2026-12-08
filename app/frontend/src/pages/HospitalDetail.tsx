@@ -1,15 +1,15 @@
 import { ArrowLeft, Check, ChevronDown, X } from "lucide-react";
 import { Term } from "../components/Term";
 import { useEffect, useState, type ReactNode } from "react";
-import { api, fmt, type HospitalDetail, type RunSummary } from "../api";
+import { api, fmt, hospitalName, type HospitalDetail, type RunSummary } from "../api";
 import { DivergingBar } from "../components/charts";
-import { Notice, PageHeader, Section, Skeleton, Stars, tableHead } from "../components/ui";
+import { Notice, PageHeader, Section, Skeleton, Stars, tableHead, ScrollFrame } from "../components/ui";
 
 /** Full-page view, used on narrow screens and for links opened directly. */
 export function HospitalDetailPage({ run, ccn }: { run: RunSummary; ccn: string }) {
   return (
     <>
-      <a href="#/hospitals" className="mb-4 inline-flex min-h-11 items-center gap-1.5 text-[15px] font-bold text-abt-red hover:underline">
+      <a href="#/hospitals" className="mb-4 inline-flex min-h-11 items-center gap-1.5 text-ui font-bold text-abt-red hover:underline">
         <ArrowLeft aria-hidden className="size-4" /> All hospitals
       </a>
       <HospitalDetailView run={run} ccn={ccn} />
@@ -37,7 +37,7 @@ export function HospitalDetailView({ run, ccn, onClose }: { run: RunSummary; ccn
   const meta = (
     <span className="flex flex-wrap gap-x-6 gap-y-1">
       <span>CCN {h.id}</span>
-      <span>{h.state}</span>
+      <span>{h.city ? `${h.city}, ${h.state}` : h.state}</span>
       {h.peer && <span>Peer group: {h.peer} measure groups</span>}
     </span>
   );
@@ -47,7 +47,7 @@ export function HospitalDetailView({ run, ccn, onClose }: { run: RunSummary; ccn
       {onClose ? (
         <header className="mb-6 flex items-start justify-between gap-4 border-b border-line pb-4">
           <div>
-            <h2 className="text-[1.5rem] leading-tight text-ink">Hospital {h.id}</h2>
+            <h2 className="text-2xl leading-tight text-ink">{hospitalName(h)}</h2>
             <div className="tabular mt-1 text-sm font-semibold text-muted">{meta}</div>
           </div>
           <button onClick={onClose} aria-label="Close hospital details" className="inline-flex size-11 shrink-0 items-center justify-center text-ink hover:bg-surface">
@@ -55,19 +55,19 @@ export function HospitalDetailView({ run, ccn, onClose }: { run: RunSummary; ccn
           </button>
         </header>
       ) : (
-        <PageHeader title={`Hospital ${h.id}`} meta={meta} />
+        <PageHeader title={hospitalName(h)} meta={meta} />
       )}
 
       <div className="grid gap-x-12 gap-y-10 @3xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <Section title="Overall rating">
           <div className="flex items-center gap-4">
-            <span className="tabular text-[4rem] leading-none font-extrabold text-ink">{h.star ?? "–"}</span>
+            <span className="tabular text-6xl leading-none font-extrabold text-ink">{h.star ?? "–"}</span>
             <div>
               <Stars value={h.star} size={22} />
               <p className="mt-1 text-sm text-muted">{h.star ? "out of 5 stars" : "Does not meet the reporting thresholds"}</p>
             </div>
           </div>
-          <dl className="mt-6 divide-y divide-line-soft border-t border-line-soft text-[15px]">
+          <dl className="mt-6 divide-y divide-line-soft border-t border-line-soft text-ui">
             <Row label={<Term id="summary-score">Summary score</Term>} value={fmt.score(h.summary)} strong />
             <Row label={<><Term id="peer-group">Peer group</Term> average</>} value={fmt.score(h.peerSummary)} />
             <Row label={<Term id="national-average">National average</Term>} value={fmt.score(h.nationalSummary)} />
@@ -87,8 +87,8 @@ export function HospitalDetailView({ run, ccn, onClose }: { run: RunSummary; ccn
         title="How the summary score is built"
         description={<>Each <Term id="group-score">group score</Term> is multiplied by its weight. When a group is missing, its weight is shared among the groups that remain.</>}
       >
-        <div tabIndex={0} role="region" aria-label="Table, scrolls sideways on small screens" className="relative overflow-x-auto">
-          <table className="w-full min-w-[720px] text-[15px]">
+        <ScrollFrame label="How the summary score is built">
+          <table className="w-full min-w-[720px] text-ui">
             <thead className={tableHead}>
               <tr>
                 <th scope="col" className="px-3 py-2">Measure group</th>
@@ -96,7 +96,7 @@ export function HospitalDetailView({ run, ccn, onClose }: { run: RunSummary; ccn
                 <th scope="col" className="px-3 py-2 text-right">Group score</th>
                 <th scope="col" className="w-[30%] px-3 py-2">
                   <span className="inline-flex items-center gap-1.5 font-normal">
-                    <span aria-hidden className="inline-block h-3 w-0.5 bg-[#8c8c8c]" /> National average
+                    <span aria-hidden className="inline-block h-3 w-0.5 bg-reference" /> National average
                   </span>
                 </th>
                 <th scope="col" className="px-3 py-2 text-right">Weight</th>
@@ -122,7 +122,7 @@ export function HospitalDetailView({ run, ccn, onClose }: { run: RunSummary; ccn
               </tr>
             </tfoot>
           </table>
-        </div>
+        </ScrollFrame>
       </Section>
 
       <Section className="mt-12" title="Measures" description={<><Term id="standardized">Standardized scores</Term> for every <Term id="measure">measure</Term>. Higher is better for all of them.</>}>
@@ -138,15 +138,15 @@ export function HospitalDetailView({ run, ccn, onClose }: { run: RunSummary; ccn
                   </span>
                   <ChevronDown aria-hidden className="size-4 shrink-0 text-muted transition-transform duration-150 group-open:rotate-180" />
                 </summary>
-                <table className="mb-3 w-full text-[15px]">
+                <table className="mb-3 w-full text-ui">
                   <caption className="sr-only">{g.label} measures</caption>
                   <tbody>
                     {g.measures.map((m) => (
                       <tr key={m.code} className="align-middle">
                         <th scope="row" className="py-2 pr-4 pl-1 text-left font-normal">
                           <span className="text-ink">{m.label}</span>
-                          <span className="tabular ml-2 text-[13px] text-muted">{m.code}</span>
-                          {!m.included && <span className="ml-2 text-[13px] text-muted">(dropped for low volume)</span>}
+                          <span className="tabular ml-2 text-caption text-muted">{m.code}</span>
+                          {!m.included && <span className="ml-2 text-caption text-muted">(dropped for low volume)</span>}
                         </th>
                         <td className="hidden w-[200px] py-2 @xl:table-cell"><DivergingBar value={m.value} range={3} label={m.label} /></td>
                         <td className={`tabular w-28 py-2 pl-4 text-right ${m.value === null ? "text-sm text-muted" : "font-semibold text-ink"}`}>

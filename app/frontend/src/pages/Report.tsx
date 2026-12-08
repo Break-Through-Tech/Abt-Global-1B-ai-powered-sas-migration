@@ -1,21 +1,9 @@
 import { ArrowLeft, Printer } from "lucide-react";
 import type { ReactNode } from "react";
-import { fmt, GROUP_WEIGHTS, type RunSummary } from "../api";
+import { fmt, GROUP_WEIGHTS, type RunSummary, TABLE_LABELS } from "../api";
 import { STAR_KEYS } from "../components/charts";
 import { StateMap, StateTable, sortedStates } from "../components/StateMap";
-import { StarLabel, buttonClass, tableHead } from "../components/ui";
-
-const TABLE_LABELS: Record<string, string> = {
-  STD_DATA_2025JUL_ANALYSIS: "Standardized analysis dataset",
-  MEASURE_AVERAGE_STDDEV_2025JUL: "Measure means and standard deviations",
-  OUTCOME_MORTALITY: "Mortality group scores",
-  OUTCOME_SAFETY: "Safety of Care group scores",
-  OUTCOME_READMISSION: "Readmission group scores",
-  PTEXP: "Patient Experience group scores",
-  PROCESS: "Timely & Effective Care group scores",
-  STAR_2025JUL: "Summary scores and star ratings",
-  NATIONAL_AVERAGE_2025JUL: "National averages",
-};
+import { StarLabel, buttonClass, tableHead, ScrollFrame } from "../components/ui";
 
 /**
  * One document per run, laid out for US Letter. On screen it previews the printed pages;
@@ -34,7 +22,7 @@ export function ReportPage({ run }: { run: RunSummary }) {
   return (
     <>
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4 print:hidden">
-        <a href="#/" className="inline-flex min-h-11 items-center gap-1.5 text-[15px] font-bold text-abt-red hover:underline">
+        <a href="#/" className="inline-flex min-h-11 items-center gap-1.5 text-ui font-bold text-abt-red hover:underline">
           <ArrowLeft aria-hidden className="size-4" /> Back to ratings
         </a>
         <button className={buttonClass.primary} onClick={() => window.print()}>
@@ -42,12 +30,12 @@ export function ReportPage({ run }: { run: RunSummary }) {
         </button>
       </div>
 
-      <article className="mx-auto max-w-[8.5in] bg-white text-[15px] text-body shadow-[0_2px_12px_rgba(0,0,0,0.10)] ring-1 ring-line-soft print:max-w-none print:text-[12px] print:shadow-none print:ring-0">
+      <article className="mx-auto max-w-[8.5in] bg-white text-ui text-body shadow-[0_2px_12px_rgba(0,0,0,0.10)] ring-1 ring-line-soft print:max-w-none print:text-xs print:shadow-none print:ring-0">
         <div className="px-5 py-8 sm:px-[0.75in] sm:py-[0.7in] print:p-0">
           <header className="flex items-start justify-between gap-6 border-b-2 border-ink pb-5">
             <div>
-              <p className="text-[15px] font-bold text-abt-red">Overall Hospital Quality Star Rating</p>
-              <h1 className="mt-1 text-[2rem] leading-tight text-ink">Run report: {title}</h1>
+              <p className="text-ui font-bold text-abt-red">Overall Hospital Quality Star Rating</p>
+              <h1 className="mt-1 text-3xl leading-tight text-ink">Run report: {title}</h1>
               <p className="tabular mt-2 text-sm text-muted">
                 Generated {created.toLocaleString([], { dateStyle: "long", timeStyle: "short" })}, run {run.id}
               </p>
@@ -108,7 +96,7 @@ export function ReportPage({ run }: { run: RunSummary }) {
           </div>
 
           <Block title="Peer groups" note="Stars are assigned separately within each peer group.">
-            <div tabIndex={0} role="region" aria-label="Table, scrolls sideways on small screens" className="relative overflow-x-auto print:overflow-visible">
+            <ScrollFrame label="Peer groups" className="print:overflow-visible">
             <table className="w-full min-w-[520px] print:min-w-0">
               <thead className={tableHead}>
                 <tr>
@@ -133,7 +121,7 @@ export function ReportPage({ run }: { run: RunSummary }) {
                 })}
               </tbody>
             </table>
-            </div>
+            </ScrollFrame>
           </Block>
 
           <Block title="Average rating by state" className="print-break" note="State comes from the first two digits of the CCN. States with fewer than 5 rated hospitals are outlined and left uncolored.">
@@ -143,15 +131,15 @@ export function ReportPage({ run }: { run: RunSummary }) {
           </Block>
 
           <Block title="State detail" className="print-break">
-            <div tabIndex={0} role="region" aria-label="Table, scrolls sideways on small screens" className="relative grid gap-x-6 overflow-x-auto print:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] print:overflow-visible">
+            <ScrollFrame label="State detail" className="grid gap-x-6 print:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] print:overflow-visible">
               <StateTable dense states={stateRows.slice(0, half)} />
               <StateTable dense states={stateRows.slice(half)} />
-            </div>
+            </ScrollFrame>
           </Block>
 
           {run.isReference && (
             <Block title="Parity with the SAS package" className="print-break" note="Each table is compared value by value with the SAS output datasets at full precision, matched on CCN. Tolerance 0.000001.">
-              <div tabIndex={0} role="region" aria-label="Table, scrolls sideways on small screens" className="relative overflow-x-auto print:overflow-visible">
+              <ScrollFrame label="Parity with the SAS package" className="print:overflow-visible">
               <table className="w-full min-w-[560px] print:min-w-0">
                 <thead className={tableHead}>
                   <tr>
@@ -174,7 +162,7 @@ export function ReportPage({ run }: { run: RunSummary }) {
                   ))}
                 </tbody>
               </table>
-              </div>
+              </ScrollFrame>
             </Block>
           )}
 
@@ -189,7 +177,7 @@ export function ReportPage({ run }: { run: RunSummary }) {
             </dl>
           </Block>
 
-          <footer className="mt-10 border-t border-line pt-4 text-[13px] leading-relaxed text-muted">
+          <footer className="mt-10 border-t border-line pt-4 text-caption leading-relaxed text-muted">
             Ratings in this report are reproduced from the CMS Overall Hospital Quality Star Rating methodology with a
             Python translation of the SAS package. They are not official CMS publications. Prepared with Star Ratings
             Studio, Abt Global.
@@ -208,8 +196,8 @@ function Block({ title, note, children, className = "" }: {
 }) {
   return (
     <section className={`print-keep mt-8 ${className}`}>
-      <h2 className="text-[17px] text-heading">{title}</h2>
-      {note && <p className="mt-0.5 text-[13px] text-muted">{note}</p>}
+      <h2 className="text-lead text-heading">{title}</h2>
+      {note && <p className="mt-0.5 text-caption text-muted">{note}</p>}
       <div className="mt-3">{children}</div>
     </section>
   );
@@ -218,8 +206,8 @@ function Block({ title, note, children, className = "" }: {
 function Item({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
   return (
     <div className="min-w-0 border-b border-line-soft py-1.5">
-      <dt className="text-[13px] text-muted">{label}</dt>
-      <dd className={`break-all text-ink ${mono ? "tabular font-mono text-[12px]" : ""}`}>{value}</dd>
+      <dt className="text-caption text-muted">{label}</dt>
+      <dd className={`break-all text-ink ${mono ? "tabular font-mono text-xs" : ""}`}>{value}</dd>
     </div>
   );
 }

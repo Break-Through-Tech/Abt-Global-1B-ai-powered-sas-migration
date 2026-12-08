@@ -54,7 +54,12 @@ export function Term({ id, children }: { id: string; children?: ReactNode }) {
         onMouseEnter={show}
         onMouseLeave={hide}
         onFocus={show}
-        onBlur={() => { setPinned(false); setOpen(false); }}
+        onBlur={(e) => {
+          // Tab moves from the term into the definition's glossary link; keep it open for that.
+          if (e.currentTarget.parentElement?.contains(e.relatedTarget as Node)) return;
+          setPinned(false);
+          setOpen(false);
+        }}
         onClick={() => { if (pinned) { setPinned(false); setOpen(false); } else { show(); setPinned(true); } }}
         className="cursor-help border-b border-dotted border-current font-[inherit] text-inherit"
       >
@@ -63,13 +68,18 @@ export function Term({ id, children }: { id: string; children?: ReactNode }) {
       {open && (
         <span
           id={panelId}
-          role="tooltip"
-          className="fixed z-50 block w-[min(320px,calc(100vw-32px))] border border-line bg-white p-3 text-left text-[14px] leading-relaxed font-normal tracking-normal text-body normal-case shadow-[0_6px_16px_rgba(0,0,0,0.14)]"
+          className="fixed z-50 block w-[min(320px,calc(100vw-32px))] border border-line bg-white p-3 text-left text-sm leading-relaxed font-normal tracking-normal text-body normal-case shadow-[0_6px_16px_rgba(0,0,0,0.14)]"
           style={{ left: pos.left, top: pos.top, transform: pos.above ? "translateY(-100%)" : undefined }}
         >
           <span className="mb-1 block font-bold text-ink">{entry.term}</span>
           {entry.definition}
-          <a href={`#/help#${entry.id}`} onMouseDown={(e) => e.preventDefault()} className="mt-2 block text-[13px] font-bold text-abt-red hover:underline">
+          <a
+            href={`#/help#${entry.id}`}
+            onMouseDown={(e) => e.preventDefault()}
+            onBlur={(e) => {
+              if (!ref.current?.parentElement?.contains(e.relatedTarget as Node)) { setPinned(false); setOpen(false); }
+            }}
+            className="mt-2 block text-caption font-bold text-abt-red hover:underline">
             More in the glossary
           </a>
         </span>

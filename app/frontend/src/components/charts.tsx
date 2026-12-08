@@ -1,5 +1,6 @@
 import type { StarCounts } from "../api";
 import { fmt } from "../api";
+import { STAR_SHADES } from "../palette";
 import { StarLabel } from "./ui";
 
 export const STAR_KEYS = ["5", "4", "3", "2", "1"] as const;
@@ -20,7 +21,7 @@ export function StarDistribution({ counts, caption }: { counts: StarCounts; capt
       <tbody>
         {STAR_KEYS.map((k) => (
           <tr key={k}>
-            <th scope="row" className="w-12 py-2 pr-3 text-left text-[15px] font-bold text-ink">
+            <th scope="row" className="w-12 py-2 pr-3 text-left text-ui font-bold text-ink">
               <StarLabel n={k} />
             </th>
             <td className="py-2" aria-hidden>
@@ -28,7 +29,7 @@ export function StarDistribution({ counts, caption }: { counts: StarCounts; capt
                 <div className="h-7 bg-ink" style={{ width: `${(counts[k] / max) * 100}%` }} />
               </div>
             </td>
-            <td className="tabular w-20 py-2 pl-4 text-right text-[17px] font-bold text-ink">{fmt.int(counts[k])}</td>
+            <td className="tabular w-20 py-2 pl-4 text-right text-lead font-bold text-ink">{fmt.int(counts[k])}</td>
             <td className="tabular w-14 py-2 pl-2 text-right text-sm text-muted">{total ? fmt.pct(counts[k] / total) : "–"}</td>
           </tr>
         ))}
@@ -41,7 +42,6 @@ export function StarDistribution({ counts, caption }: { counts: StarCounts; capt
 export function RatingStrip({ counts, label }: { counts: StarCounts; label: string }) {
   const order = ["1", "2", "3", "4", "5"] as const;
   const total = order.reduce((s, k) => s + counts[k], 0) || 1;
-  const shades = { "1": "#d9d9d9", "2": "#a6a6a6", "3": "#737373", "4": "#404040", "5": "#1a1a1a" };
   return (
     <div
       role="img"
@@ -52,7 +52,7 @@ export function RatingStrip({ counts, label }: { counts: StarCounts; label: stri
         <div
           key={k}
           title={`${k} stars: ${fmt.int(counts[k])} (${fmt.pct(counts[k] / total)})`}
-          style={{ width: `${(counts[k] / total) * 100}%`, background: shades[k] }}
+          style={{ width: `${(counts[k] / total) * 100}%`, background: STAR_SHADES[Number(k) - 1] }}
           className="border-r border-white last:border-r-0"
         />
       ))}
@@ -61,10 +61,9 @@ export function RatingStrip({ counts, label }: { counts: StarCounts; label: stri
 }
 
 export function RatingStripLegend() {
-  const shades = ["#d9d9d9", "#a6a6a6", "#737373", "#404040", "#1a1a1a"];
   return (
     <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted" aria-hidden>
-      {shades.map((c, i) => (
+      {STAR_SHADES.map((c, i) => (
         <li key={c} className="inline-flex items-center gap-1.5">
           <span className="inline-block size-3" style={{ background: c }} />
           <StarLabel n={i + 1} size={11} />
@@ -97,7 +96,7 @@ export function DivergingBar({ value, reference, range = 2, label }: {
         />
       )}
       {reference != null && (
-        <div className="absolute -inset-y-0.5 w-0.5 bg-[#8c8c8c]" style={{ left: `${pos(reference)}%` }} />
+        <div className="absolute -inset-y-0.5 w-0.5 bg-reference" style={{ left: `${pos(reference)}%` }} />
       )}
     </div>
   );
