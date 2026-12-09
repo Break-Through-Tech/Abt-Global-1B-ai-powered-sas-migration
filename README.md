@@ -12,16 +12,16 @@
 | Sahed Saad       | [@sahed-saad](https://github.com/sahed-saad)   | Program 2: built the loader, summary score, and tests |
 | Maria Larson     | [@Mlars290](https://github.com/Mlars290)   | Documentation Lead: set up uv and the PR review process; managed the project board |
 | Fiona Herzog     | [@fiherzog ](https://github.com/fiherzog)    | Program 0: translated and validated against SAS output |
-| Francis Adom     | [@IngFrancis](https://github.com/IngFrancis) | K-means helper functions (role TBD) |
+| Francis Adom     | [@IngFrancis](https://github.com/IngFrancis) | K-means helper functions |
 
 ---
 
 ## 🎯 **Project Highlights**
 
 - Building an LLM-based system to translate legacy SAS data pipelines into Python for Abt Global.
-- Targeting an end-to-end migration of a real-world SAS pipeline used to generate CMS's Overall Hospital Quality Star Ratings.
+- Migrating a real-world SAS pipeline, the one used to generate CMS's Overall Hospital Quality Star Ratings, to Python. CMS shares this code only in SAS or R, so a Python version opens it to many more people.
 - Validating translated Python outputs against original SAS outputs using row-count, column-level, and statistic comparisons.
-- Auto-generating documentation of the underlying data processing logic to preserve institutional knowledge during modernization.
+- Documenting the underlying data processing logic to preserve institutional knowledge during modernization.
 
 ---
 
@@ -32,7 +32,22 @@ We use uv to manage our Python environment. Dependencies are listed in `pyprojec
 * Clone the repository: `git clone https://github.com/Break-Through-Tech/Abt-Global-1B-ai-powered-sas-migration.git`
 * Install dependencies: `uv sync`
 * Add a new library: `uv add <library>`
+* Run the tests: `uv run pytest`
 * Before pushing code, read [CONTRIBUTING.md](CONTRIBUTING.md). Team decisions are logged in [DECISIONS.md](DECISIONS.md).
+
+### Run the programs
+
+Run them one at a time, from the repo root. Program 2's `kmeans.py` runs the earlier Program 2 steps itself and writes the final star ratings (`data/Project_1/Python Output CSV/program_2/STAR_2025JUL.csv`).
+
+```
+cd data/Project_1/src
+uv run python -m program_0
+uv run python -m program_1
+cd ../../..
+uv run python data/Project_1/src/program_2/kmeans.py
+```
+
+The programs are not connected into one run yet. Program 2 currently reads SAS's Program 1 answer files, not our Python Program 1 output. Step-by-step commands for each program are in the README in its folder under `data/Project_1/src/`.
 
 ---
 
@@ -40,9 +55,9 @@ We use uv to manage our Python environment. Dependencies are listed in `pyprojec
 
 This project is part of Break Through Tech's Fall 2026 AI Studio program, in partnership with our host company, **Abt Global**, a research, technical assistance, and evaluation organization working in public health, education, and international development.
 
-Our challenge is to explore how agentic AI and large language models can help modernize legacy analytics workflows. Many organizations, including public agencies like the Centers for Medicare & Medicaid Services (CMS), still rely on costly SAS systems. Migrating these to Python is typically a very manual and slow process that involves: code translation, testing, validation, and documentation.
+Our challenge was to explore how AI and large language models can help modernize legacy analytics workflows. Many organizations, including public agencies like the Centers for Medicare & Medicaid Services (CMS), still rely on SAS systems. Migrating these to Python is typically a very manual and slow process that involves: code translation, testing, validation, and documentation.
 
-Our goal is to build an LLM-based agentic system that automates as much of this migration as possible, translating SAS code into Python, validating that outputs match, flagging discrepancies, and generating documentation of the underlying data logic. We'll evaluate our system against a real SAS pipeline used to calculate CMS's Overall Hospital Quality Star Ratings. A successful outcome reduces manual migration effort while preserving accuracy and business knowledge for organizations moving off SAS.
+Our goal was to use LLMs to help translate SAS code into Python, validate that the outputs match, flag discrepancies, and document the underlying data logic, with human review at every step. We evaluated our approach against a real SAS pipeline used to calculate CMS's Overall Hospital Quality Star Ratings. A successful outcome reduces manual migration effort while preserving accuracy and business knowledge for organizations moving off SAS.
 
 ---
 
@@ -64,9 +79,11 @@ We translate the SAS programs into Python with help from large language models, 
 ## 📈 **Results & Key Findings**
 
 * Program 0 is translated, merged, and validated against the SAS output.
-* The Program 2 loader, test folders, and summary score calculation are merged.
 * Program 1 is translated and validated against the SAS output for all five group tables (see `docs/program1/validation.md`).
-* The remaining Program 2 helper functions are in progress.
+* Program 2 is translated and merged: the loader, summary score, reporting, peer groups, K-means star ratings and national averages.
+* The Python star ratings match SAS's for all 4,566 hospitals in the July 2025 data (233, 661, 939, 767 and 291 hospitals at 1 to 5 stars; 1,675 hospitals are not rated, in both). This used SAS's Program 1 outputs as input to Program 2.
+* All tests pass: `110 passed, 5 skipped` (`uv run pytest`).
+* Still to do: connect Programs 0, 1 and 2 into one run.
 
 ---
 
@@ -75,7 +92,7 @@ We translate the SAS programs into Python with help from large language models, 
 |---|---|---|
 | **September** | Data Exploration & Setup | Explore SAS code structures, parse sample datasets, set up development environments. |
 | **October** | Core System Development | Build translation modules, execution pipelines, and validation logic. |
-| **November** | End-to-End Pipeline Migration | Finalize and test Programs 0 to 2 with validation, finish helper functions, finalize AI guidelines and docs, and prepare the final presentation. |
+| **November** | Pipeline Migration | Finalize and test Programs 0 to 2 with validation, finalize AI guidelines and docs, and prepare the final presentation. Next: connect the programs into one run. |
 
 ---
 
