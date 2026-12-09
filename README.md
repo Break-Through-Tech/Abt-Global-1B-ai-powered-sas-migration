@@ -33,7 +33,7 @@ We use uv to manage our Python environment. Dependencies are listed in `pyprojec
 * Install dependencies: `uv sync`
 * Add a new library: `uv add <library>`
 * Run the tests: `uv run pytest`
-* Before pushing code, read [CONTRIBUTING.md](CONTRIBUTING.md). Team decisions are logged in [DECISIONS.md](DECISIONS.md).
+* Before pushing code, read [CONTRIBUTING.md](https://github.com/Break-Through-Tech/Abt-Global-1B-ai-powered-sas-migration/blob/main/CONTRIBUTING.md). Team decisions are logged in [DECISIONS.md](https://github.com/Break-Through-Tech/Abt-Global-1B-ai-powered-sas-migration/blob/main/DECISIONS.md).
 
 ### Run the programs
 
