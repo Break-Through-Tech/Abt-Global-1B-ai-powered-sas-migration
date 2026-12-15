@@ -8,7 +8,7 @@
 |------------------|---------------|--------------------------------------------------------------------------|
 | Christa Kulanda  | [@cmkulanda ](https://github.com/cmkulanda)   | Star Macro & Program 0: translated and tested helper functions |
 | Diane Chege      | [@dianecheg ](https://github.com/dianecheg)  | Prompt Engineer: wrote AI guidelines and built the prompt library |
-| Grace Petrov     | [@gpetrov2024](https://github.com/gpetrov2024)| Program 1: translating and validating |
+| Grace Petrov     | [@gpetrov2024](https://github.com/gpetrov2024)| Program 1 & Web App: translated and validated group scores, connected the full pipeline, and built the Star Ratings Studio app |
 | Sahed Saad       | [@sahed-saad](https://github.com/sahed-saad)   | Program 2: built the loader, summary score, and tests |
 | Maria Larson     | [@Mlars290](https://github.com/Mlars290)   | Documentation Lead: set up uv and the PR review process; managed the project board |
 | Fiona Herzog     | [@fiherzog ](https://github.com/fiherzog)    | Program 0: translated and validated against SAS output |
@@ -27,7 +27,7 @@
 
 ## 👩🏽‍💻 **Setup and Installation**
 
-We use uv to manage our Python environment. Dependencies are listed in `pyproject.toml`, and `uv.lock` pins the exact versions. We are not using Docker.
+We use uv to manage our Python environment. Dependencies are listed in `pyproject.toml`, and `uv.lock` pins the exact versions. Docker is only used for the Star Ratings Studio app and isn't needed to run the programs.
 
 * Clone the repository: `git clone https://github.com/Break-Through-Tech/Abt-Global-1B-ai-powered-sas-migration.git`
 * Install dependencies: `uv sync`
