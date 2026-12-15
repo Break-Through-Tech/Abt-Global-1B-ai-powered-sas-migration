@@ -96,16 +96,30 @@ We kept the SAS program's preprocessing rules instead of designing our own, so t
 
 ### Insights
 
-**1. More than a third of hospitals are not rated.** To receive a star rating, a hospital must report at least three measures in each of at least three of the five groups, and one of those groups must be Mortality or Safety of Care. Of the 4,566 hospitals, 1,675 do not meet this rule.
+The graphs below come from our exploratory notebooks in [`notebooks/`](notebooks/), which analyze the original SAS output files.
+
+**1. Missing data is common and uneven.** Hospitals differ in the services they provide, the patients they serve, and the number of qualifying cases they treat, so many measures do not apply to every hospital. The share of hospitals with no value ranges from 5.5% (`IMM_3`) to 85.8% (`HAI_4`), and 19 of the 46 measures are missing for more than half of hospitals. Source: [`eda_std_data_analysis.ipynb`](notebooks/eda_std_data_analysis.ipynb)
 
 <p align="center">
-  <img width="560" alt="Bar chart of 4,566 hospitals by star rating status: 2,891 (63.3%) are rated and 1,675 (36.7%) are not rated" src="docs/images/eda-rating-eligibility.png" />
+  <img width="560" alt="Horizontal bar chart of the missing rate for each of 46 standardized measures, from 5.5% for IMM_3 to 85.8% for HAI_4" src="docs/images/eda-missing-rate.png" />
 </p>
 
-**2. Missing data is common and uneven.** Hospitals differ in the services they provide, the patients they serve, and the number of qualifying cases they treat, so many measures do not apply to every hospital. The share of hospitals with no value ranges from 5.5% (`IMM_3`) to 85.8% (`HAI_4`).
+**2. Hospitals report very different numbers of measures.** Of the 11 readmission measures, 498 hospitals have all 11 and 244 have none. Each group score therefore has to average only the measures a hospital has. Source: [`eda_outcome_readmission.ipynb`](notebooks/eda_outcome_readmission.ipynb)
 
 <p align="center">
-  <img width="760" alt="Horizontal bar chart of the share of hospitals missing each of 46 measures, from 5.5% for IMM_3 to 85.8% for HAI_4. 19 measures are missing for more than half of hospitals" src="docs/images/eda-missing-by-measure.png" />
+  <img width="560" alt="Bar chart of the number of hospitals with each count of available readmission measures from 0 to 11. 244 hospitals have none and 498 have all 11" src="docs/images/eda-readmission-measures.png" />
+</p>
+
+**3. Some safety scores are extreme outliers.** Higher standardized scores mean better performance, and most hospitals fall near the average of 0. The long lower tails show a small number of hospitals performing far worse than average, down to 13.4 standard deviations below it for `HAI_1`. Source: [`eda_outcome_safety_validation.ipynb`](notebooks/eda_outcome_safety_validation.ipynb)
+
+<p align="center">
+  <img width="760" alt="Box plots of standardized scores for eight safety measures. Most values are near 0, with long lower tails reaching -13.4 for HAI_1" src="docs/images/eda-safety-distributions.png" />
+</p>
+
+**4. Three stars is the most common rating, and more than a third of hospitals are not rated.** To receive a star rating, a hospital must report at least three measures in each of at least three of the five groups, and one of those groups must be Mortality or Safety of Care. Of the 4,566 hospitals, 2,891 are rated and 1,675 (36.7%) do not meet this rule. Source: [`eda_star_2025july.ipynb`](notebooks/eda_star_2025july.ipynb)
+
+<p align="center">
+  <img width="560" alt="Bar chart of 2,891 rated hospitals by star rating: 233 with 1 star, 661 with 2, 939 with 3, 767 with 4, and 291 with 5" src="docs/images/eda-star-distribution.png" />
 </p>
 
 These findings shaped our main objective: reproduce SAS's filtering rules, statistical calculations, and missing values exactly, because a small change in how missing data is handled could change which hospitals are rated.
