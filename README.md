@@ -140,12 +140,67 @@ No additional model training or hyperparameter optimization was performed. Our p
 
 ## 📈 **Results & Key Findings**
 
-* Program 0 is translated, merged, and validated against the SAS output.
-* Program 1 is translated and validated against the SAS output for all five group tables (see `docs/program1/validation.md`).
-* Program 2 is translated and merged: the loader, summary score, reporting, peer groups, K-means star ratings and national averages.
-* The Python star ratings match SAS's for all 4,566 hospitals in the July 2025 data (233, 661, 939, 767 and 291 hospitals at 1 to 5 stars; 1,675 hospitals are not rated, in both). The ratings match both when Program 2 uses SAS's Program 1 outputs and when all three Python programs run together.
-* All tests pass: `113 passed, 6 skipped` (`uv run pytest`), or `124 passed, 5 skipped` with the app tests included (`uv run --group app pytest`).
-* Programs 0, 1 and 2 run together in the Star Ratings Studio app.
+### Computational Validation
+
+The translated Python implementation was evaluated against the original July 2025 SAS outputs. Rather than measuring predictive accuracy against a newly trained model, we used computational equivalence to the original SAS implementation as our primary performance metric.
+
+| Component | Validation Outcome |
+| :--- | :--- |
+| **Program 0** | Successfully translated and validated against SAS reference outputs. |
+| **Program 1** | All five healthcare quality group tables matched the SAS outputs. |
+| **Program 2** | All hospital star-rating assignments matched the SAS outputs. |
+| **Integrated Pipeline** | All nine validated output tables matched within numerical precision. |
+| **Maximum Numerical Difference** | 1.8 × 10⁻¹³ |
+| **Hospital Rating Agreement** | 100% |
+| **Core Test Suite** | 113 passed, 6 skipped |
+| **Test Suite Including Web Application** | 124 passed, 5 skipped |
+
+### Hospital Star Rating Distribution
+
+The Python implementation reproduced the original SAS star-rating distribution for all 4,566 hospitals in the July 2025 dataset.
+
+| Star Rating | SAS Output | Python Output | Difference |
+| :--- | ---: | ---: | ---: |
+| 1 Star | 233 | 233 | 0 |
+| 2 Stars | 661 | 661 | 0 |
+| 3 Stars | 939 | 939 | 0 |
+| 4 Stars | 767 | 767 | 0 |
+| 5 Stars | 291 | 291 | 0 |
+| Not Rated | 1,675 | 1,675 | 0 |
+| **Total** | **4,566** | **4,566** | **0** |
+
+Of the 4,566 hospitals, 2,891 (63.3%) satisfied CMS's reporting eligibility criteria, while 1,675 (36.7%) did not receive a star rating.
+
+### Reporting Eligibility
+
+```mermaid
+pie showData
+    title July 2025 Hospital Reporting Eligibility
+    "Rated (63.3%)" : 2891
+    "Unrated (36.7%)" : 1675
+```
+
+Under CMS's methodology, hospitals must report at least three measures in each of at least three of the five healthcare quality measure groups, with at least one qualifying group being either Mortality or Safety of Care.
+
+The absence of a star rating does not necessarily indicate poor healthcare performance. Differences in hospital services, patient populations, and sample sizes can make certain quality measures unavailable or inapplicable.
+
+### Key Findings
+
+- **Computational Accuracy:** The Python implementation reproduced the original hospital star ratings without discrepancies in rating assignments.
+
+- **Preservation of Business Logic:** Maintaining the original missing-value behavior, eligibility criteria, statistical calculations, and clustering methodology was essential to achieving equivalent results.
+
+- **AI-Assisted Development:** LLMs supported the translation process, while automated testing and human review remained essential to verifying accuracy.
+
+- **Accessibility and Maintainability:** Migrating the legacy SAS pipeline to an open-source Python environment reduces technical barriers to accessing and maintaining the rating methodology.
+
+- **Practical Application:** Star Ratings Studio demonstrates how the translated pipeline can support interactive, accessible, and interpretable healthcare reporting tools.
+
+### Broader Implications
+
+Although CMS publicly shares its Overall Hospital Star Ratings methodology to promote transparency, publicly available information is not necessarily accessible information. Limitations in the underlying code can create barriers to how healthcare metrics are analyzed, interpreted, and communicated.
+
+While our solution does not directly serve patients, we hope it lays the foundation for more accessible and interpretable healthcare reporting tools, ultimately empowering individuals to make more informed decisions about their care.
 
 ---
 
