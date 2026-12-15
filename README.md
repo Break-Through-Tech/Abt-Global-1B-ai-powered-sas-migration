@@ -24,6 +24,10 @@
 - Documenting the underlying data processing logic to preserve institutional knowledge during modernization.
 - Running all three translated programs together in Star Ratings Studio, a web app for exploring, comparing, and exporting the hospital star ratings.
 
+<p align="center">
+  <img width="900" alt="Star Ratings Studio ratings dashboard for July 2025, with a map of average star rating by state, the distribution of 1 to 5 star ratings, and national averages by measure group" src="docs/images/star-ratings-dashboard.png" />
+</p>
+
 ---
 
 ## 👩🏽‍💻 **Setup and Installation**
@@ -154,6 +158,12 @@ The translated Python implementation was evaluated against the original July 202
 | **Hospital Rating Agreement** | 100% |
 | **Core Test Suite** | 113 passed, 6 skipped |
 | **Test Suite Including Web Application** | 124 passed, 5 skipped |
+
+The SAS parity page in Star Ratings Studio shows this comparison for each output table:
+
+<p align="center">
+  <img width="900" alt="Star Ratings Studio SAS parity page, showing that all 9 Python output tables match the SAS outputs with 0 mismatches" src="docs/images/sas-parity.png" />
+</p>
 
 ### Hospital Star Rating Distribution
 
