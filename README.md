@@ -86,12 +86,55 @@ They reported varying numbers of measures because they differ in the types of se
   <img width="472" height="292" alt="Abt Global 1B EDA Visual" src="https://github.com/user-attachments/assets/8c8fbea8-380a-4d2a-9d83-27d11c7c134d" />
 </p>
 
-
 ---
 
 ## 🧠 **Model Development**
 
-We translate the SAS programs into Python with help from large language models, then check every result against the SAS output. Each pull request notes the model and prompt used, and our AI guidelines are in the `ai/` folder. Results are validated with `pytest` and `datacompy`.
+### Methodology and Tool Selection
+
+Rather than training a new machine learning model, our project leveraged existing large language models (LLMs) to assist in translating legacy SAS programs into Python while preserving their original statistical methods and business logic.
+
+| Tool | Purpose and Justification |
+| :--- | :--- |
+| **Large Language Models (LLMs)** | Accelerate code translation, explain unfamiliar SAS operations, and identify potential discrepancies between implementations. |
+| **Python** | Provide a widely adopted, open-source alternative to SAS that improves accessibility and maintainability. |
+| **pandas** | Support data manipulation, filtering, aggregation, and statistical calculations. |
+| **pytest** | Automate testing of individual functions and program outputs. |
+| **datacompy** | Identify discrepancies between the original SAS and translated Python output tables. |
+| **uv** | Maintain a consistent and reproducible Python environment across team members. |
+| **GitHub** | Facilitate collaborative development, version control, documentation, and peer review. |
+
+### AI-Assisted Translation Workflow
+
+Our team developed a structured translation methodology that combined AI assistance, automated validation, and human oversight.
+
+1. **Understand:** Use AI to explain the original SAS code, including its statistical operations, dependencies, and underlying business logic.
+2. **Translate:** Generate equivalent Python code using standardized prompts that prioritize preserving the original SAS implementation rather than redesigning it.
+3. **Cross-check:** Utilize a secondary AI model to identify discrepancies, unsupported assumptions, and potential translation errors.
+4. **Validate:** Compare Python-generated outputs against the original SAS outputs through automated testing.
+5. **Review:** Conduct peer reviews before approving and merging translated code into the repository.
+
+Our prompt library and AI usage guidelines are documented in the [`ai/`](ai/) directory. Throughout this process, AI served as a translation assistant, while the original SAS outputs remained our source of truth.
+
+### Pipeline Architecture
+
+The CMS Overall Hospital Quality Star Rating methodology consists of three primary programs supported by a shared library of reusable helper functions.
+
+| Component | Functionality |
+| :--- | :--- |
+| **Star Macros** | Provides reusable functions for hospital filtering, group scoring, reporting eligibility, clustering, and national benchmarking. |
+| **Program 0** | Filters and standardizes hospital quality measures to establish a consistent scale for subsequent analysis. |
+| **Program 1** | Calculates standardized scores across five healthcare quality measure groups: Mortality, Safety of Care, Readmission, Patient Experience, and Timely and Effective Care. |
+| **Program 2** | Calculates weighted summary scores, determines reporting eligibility, establishes peer groups, and assigns hospital star ratings using K-means clustering. |
+
+<p align="center">
+<img width="955" height="285" alt="Abt Global 1B Transformation Process Visual" src="https://github.com/user-attachments/assets/671e5692-e37e-45a4-a09e-dc2f1f17f64b" />
+</p>
+
+The translated programs are integrated into an end-to-end Python pipeline that reproduces the original SAS rating methodology without requiring SAS software.
+
+No additional model training or hyperparameter optimization was performed. Our primary objective was computational equivalence rather than predictive performance improvement.
+
 
 ---
 
