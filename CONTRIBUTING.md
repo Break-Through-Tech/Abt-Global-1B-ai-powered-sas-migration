@@ -33,7 +33,7 @@ Reviewers, check that:
 - We use `uv`. The dependencies are listed in `pyproject.toml`, and exact versions are locked in `uv.lock`.
 - After you pull, run `uv sync` to install everything.
 - To add a new library, run `uv add <library>`, then commit both `pyproject.toml` and `uv.lock`.
-- We're not using Docker for now.
+- Docker is only used for the Star Ratings Studio app. You don't need it to run the programs.
 
 ## Issues and the Project board
 - Every task has a GitHub Issue linked to the current Milestone.
