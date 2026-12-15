@@ -183,7 +183,7 @@ Of the 4,566 hospitals, 2,891 (63.3%) satisfied CMS's reporting eligibility crit
 
 - **Practical Application:** Star Ratings Studio demonstrates how the translated pipeline can support interactive, accessible, and interpretable healthcare reporting tools.
 
-### Broader Implications
+### Discussion - Broader Implications
 
 Although CMS publicly shares its Overall Hospital Star Ratings methodology to promote transparency, publicly available information is not necessarily accessible information. Limitations in the underlying code can create barriers to how healthcare metrics are analyzed, interpreted, and communicated.
 
@@ -197,6 +197,8 @@ While our solution does not directly serve patients, we hope it lays the foundat
 | **September** | Data Exploration & Setup | Explore SAS code structures, parse sample datasets, set up development environments. |
 | **October** | Core System Development | Build translation modules, execution pipelines, and validation logic. |
 | **November** | Pipeline Migration | Finalize and test Programs 0 to 2 with validation, finalize AI guidelines and docs, and prepare the final presentation. |
+
+If time permits, we would eventually like to further build out the backend of the simple user interface application that we had built as a platform to visually display our findings and the CMS Star Ratings.
 
 ---
 
