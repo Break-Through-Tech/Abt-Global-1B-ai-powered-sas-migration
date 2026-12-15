@@ -204,7 +204,7 @@ If time permits, we would eventually like to further build out the backend of th
 
 ## 📝 **License**
 
-This project is licensed under the MIT License.
+This project is licensed under the [MIT License](https://mit-license.org/).
 
 ---
 
