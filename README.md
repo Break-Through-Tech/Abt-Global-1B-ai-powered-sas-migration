@@ -99,13 +99,13 @@ We kept the SAS program's preprocessing rules instead of designing our own, so t
 **1. More than a third of hospitals are not rated.** To receive a star rating, a hospital must report at least three measures in each of at least three of the five groups, and one of those groups must be Mortality or Safety of Care. Of the 4,566 hospitals, 1,675 do not meet this rule.
 
 <p align="center">
-  <img width="560" alt="Donut chart of 4,566 hospitals: 2,891 (63.3%) are rated and 1,675 (36.7%) are not rated" src="docs/images/eda-rating-eligibility.png" />
+  <img width="560" alt="Bar chart of 4,566 hospitals by star rating status: 2,891 (63.3%) are rated and 1,675 (36.7%) are not rated" src="docs/images/eda-rating-eligibility.png" />
 </p>
 
 **2. Missing data is common and uneven.** Hospitals differ in the services they provide, the patients they serve, and the number of qualifying cases they treat, so many measures do not apply to every hospital. The share of hospitals with no value ranges from 5.5% (`IMM_3`) to 85.8% (`HAI_4`).
 
 <p align="center">
-  <img width="760" alt="Bar chart of the share of hospitals missing each of 46 measures, from 5.5% for IMM_3 to 85.8% for HAI_4. 19 measures are missing for more than half of hospitals" src="docs/images/eda-missing-by-measure.png" />
+  <img width="760" alt="Horizontal bar chart of the share of hospitals missing each of 46 measures, from 5.5% for IMM_3 to 85.8% for HAI_4. 19 measures are missing for more than half of hospitals" src="docs/images/eda-missing-by-measure.png" />
 </p>
 
 These findings shaped our main objective: reproduce SAS's filtering rules, statistical calculations, and missing values exactly, because a small change in how missing data is handled could change which hospitals are rated.
