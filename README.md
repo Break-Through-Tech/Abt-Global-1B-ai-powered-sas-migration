@@ -22,6 +22,7 @@
 - Migrating a real-world SAS pipeline, the one used to generate CMS's Overall Hospital Quality Star Ratings, to Python. CMS shares this code only in SAS or R, so a Python version opens it to many more people.
 - Validating translated Python outputs against original SAS outputs using row-count, column-level, and statistic comparisons.
 - Documenting the underlying data processing logic to preserve institutional knowledge during modernization.
+- Running all three translated programs together in Star Ratings Studio, a web app for exploring, comparing, and exporting the hospital star ratings.
 
 ---
 
@@ -47,7 +48,17 @@ cd ../../..
 uv run python data/Project_1/src/program_2/kmeans.py
 ```
 
-The programs are not connected into one run yet. Program 2 currently reads SAS's Program 1 answer files, not our Python Program 1 output. Step-by-step commands for each program are in the README in its folder under `data/Project_1/src/`.
+The commands above run each program separately, and Program 2 reads SAS's Program 1 output files. To run all three programs together, use the Star Ratings Studio app. Step-by-step commands for each program are in the README in its folder under `data/Project_1/src/`.
+
+### Run the Star Ratings Studio app
+
+The app runs Programs 0, 1 and 2 together and shows the results in your browser. With Docker running, from the repo root:
+
+```
+docker compose up --build
+```
+
+Then open http://localhost:8000. See [app/README.md](https://github.com/Break-Through-Tech/Abt-Global-1B-ai-powered-sas-migration/blob/main/app/README.md) for setup without Docker, and [app/DEMO_GUIDE.md](https://github.com/Break-Through-Tech/Abt-Global-1B-ai-powered-sas-migration/blob/main/app/DEMO_GUIDE.md) for a walkthrough of each page.
 
 ---
 
@@ -81,9 +92,9 @@ We translate the SAS programs into Python with help from large language models, 
 * Program 0 is translated, merged, and validated against the SAS output.
 * Program 1 is translated and validated against the SAS output for all five group tables (see `docs/program1/validation.md`).
 * Program 2 is translated and merged: the loader, summary score, reporting, peer groups, K-means star ratings and national averages.
-* The Python star ratings match SAS's for all 4,566 hospitals in the July 2025 data (233, 661, 939, 767 and 291 hospitals at 1 to 5 stars; 1,675 hospitals are not rated, in both). This used SAS's Program 1 outputs as input to Program 2.
-* All tests pass: `110 passed, 5 skipped` (`uv run pytest`).
-* Still to do: connect Programs 0, 1 and 2 into one run.
+* The Python star ratings match SAS's for all 4,566 hospitals in the July 2025 data (233, 661, 939, 767 and 291 hospitals at 1 to 5 stars; 1,675 hospitals are not rated, in both). The ratings match both when Program 2 uses SAS's Program 1 outputs and when all three Python programs run together.
+* All tests pass: `113 passed, 6 skipped` (`uv run pytest`), or `124 passed, 5 skipped` with the app tests included (`uv run --group app pytest`).
+* Programs 0, 1 and 2 run together in the Star Ratings Studio app.
 
 ---
 
@@ -92,7 +103,7 @@ We translate the SAS programs into Python with help from large language models, 
 |---|---|---|
 | **September** | Data Exploration & Setup | Explore SAS code structures, parse sample datasets, set up development environments. |
 | **October** | Core System Development | Build translation modules, execution pipelines, and validation logic. |
-| **November** | Pipeline Migration | Finalize and test Programs 0 to 2 with validation, finalize AI guidelines and docs, and prepare the final presentation. Next: connect the programs into one run. |
+| **November** | Pipeline Migration | Finalize and test Programs 0 to 2 with validation, finalize AI guidelines and docs, and prepare the final presentation. |
 
 ---
 
