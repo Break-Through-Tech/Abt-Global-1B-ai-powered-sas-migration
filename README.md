@@ -171,12 +171,6 @@ The Python implementation reproduced the original SAS star-rating distribution f
 
 Of the 4,566 hospitals, 2,891 (63.3%) satisfied CMS's reporting eligibility criteria, while 1,675 (36.7%) did not receive a star rating.
 
-### Reporting Eligibility
-
-Under CMS's methodology, hospitals must report at least three measures in each of at least three of the five healthcare quality measure groups, with at least one qualifying group being either Mortality or Safety of Care.
-
-The absence of a star rating does not necessarily indicate poor healthcare performance. Differences in hospital services, patient populations, and sample sizes can make certain quality measures unavailable or inapplicable.
-
 ### Key Findings
 
 - **Computational Accuracy:** The Python implementation reproduced the original hospital star ratings without discrepancies in rating assignments.
