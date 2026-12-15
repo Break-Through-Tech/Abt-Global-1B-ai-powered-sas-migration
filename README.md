@@ -82,6 +82,9 @@ Our goal was to use LLMs to help translate SAS code into Python, validate that t
 Our exploration revealed that only approximately 63% of the 4,566 hospitals received a star rating. Additionally, we observed that not all hospitals report the same measures or qualify for a star rating. 
 They reported varying numbers of measures because they differ in the types of services they provide, the patient populations they serve, and the qualifying cases they treat.  As a result, certain quality measures may be inapplicable or have insufficient data for reporting. The differences in measure availability also directly influenced eligibility, as a hospital must report at least three measures in each of at least three of the five measure groups, where at least one qualifying group is either Mortality or Safety of Care. Bottomline, the following observations informed our primary objective to reproduce SAS' existing filtering rules, statistical calculations, and intentional missing values.
 
+<img width="472" height="292" alt="Abt Global 1B EDA Visual" src="https://github.com/user-attachments/assets/8c8fbea8-380a-4d2a-9d83-27d11c7c134d" />
+
+
 ---
 
 ## 🧠 **Model Development**
